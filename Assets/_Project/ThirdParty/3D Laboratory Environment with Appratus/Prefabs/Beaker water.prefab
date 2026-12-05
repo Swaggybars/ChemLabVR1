@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4731077637416961423}
   - component: {fileID: 7371509968137662789}
   - component: {fileID: -8653390839215561847}
+  - component: {fileID: 4932022914826463033}
   m_Layer: 0
   m_Name: Beaker water
   m_TagString: Untagged
@@ -114,6 +115,21 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4370586879743159886, guid: 44fed6aff454809469effaac1a0b86ed, type: 3}
+--- !u!114 &4932022914826463033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9028627854349766800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85fee17d570f9f2469953a05f56cf224, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiquidContainer
+  chemical: {fileID: 0}
+  capacity: 500
+  currentAmount: 0
 --- !u!1001 &4588832761785402624
 PrefabInstance:
   m_ObjectHideFlags: 0

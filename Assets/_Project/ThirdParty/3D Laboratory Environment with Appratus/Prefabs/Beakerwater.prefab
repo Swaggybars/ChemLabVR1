@@ -12,8 +12,6 @@ GameObject:
   - component: {fileID: 320309239583748719}
   - component: {fileID: 9192562976067721368}
   - component: {fileID: -2051020056121483997}
-  - component: {fileID: 1054291109106756403}
-  - component: {fileID: 3579879229975601630}
   m_Layer: 0
   m_Name: Beakerwater
   m_TagString: Untagged
@@ -116,31 +114,3 @@ CapsuleCollider:
   m_Height: 0.106106795
   m_Direction: 1
   m_Center: {x: -0.002808379, y: 0.050633203, z: 0}
---- !u!114 &1054291109106756403
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2870593904137413113}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1ab5bfc1866ee5146a2ae3a7abe22b22, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LiquidSurfaceStabilizer
-  rotationSpeed: 8
---- !u!114 &3579879229975601630
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2870593904137413113}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ab2b76eb2a57b78478479f7f31c7053c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LiquidSurfaceController
-  container: {fileID: 0}
-  liquidRenderer: {fileID: 9192562976067721368}
-  fillAmount: 1

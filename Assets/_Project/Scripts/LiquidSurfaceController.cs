@@ -1,4 +1,3 @@
-
 using UnityEngine;
 
 public class LiquidSurfaceController : MonoBehaviour
@@ -12,8 +11,9 @@ public class LiquidSurfaceController : MonoBehaviour
     [SerializeField] private float fillAmount = 1f;
 
     private Material liquidMaterial;
-    private float minWorldY;
-    private float maxWorldY;
+
+    private float minHeightOffset;
+    private float maxHeightOffset;
 
     private static readonly int PlanePoint =
         Shader.PropertyToID("_PlanePoint");
@@ -30,11 +30,12 @@ public class LiquidSurfaceController : MonoBehaviour
             return;
         }
 
-        MeshFilter meshFilter = liquidRenderer.GetComponent<MeshFilter>();
+        MeshFilter meshFilter =
+            liquidRenderer.GetComponent<MeshFilter>();
 
         if (meshFilter == null || meshFilter.sharedMesh == null)
         {
-            Debug.LogError("LiquidSurfaceController: Mesh bulunamadı!", this);
+            Debug.LogError("Liquid mesh bulunamadı!", this);
             enabled = false;
             return;
         }
@@ -43,8 +44,8 @@ public class LiquidSurfaceController : MonoBehaviour
 
         Bounds bounds = meshFilter.sharedMesh.bounds;
 
-        minWorldY = float.PositiveInfinity;
-        maxWorldY = float.NegativeInfinity;
+        float minY = float.PositiveInfinity;
+        float maxY = float.NegativeInfinity;
 
         for (int x = -1; x <= 1; x += 2)
             for (int y = -1; y <= 1; y += 2)
@@ -58,19 +59,23 @@ public class LiquidSurfaceController : MonoBehaviour
                     float worldY = liquidRenderer.transform
                         .TransformPoint(corner).y;
 
-                    minWorldY = Mathf.Min(minWorldY, worldY);
-                    maxWorldY = Mathf.Max(maxWorldY, worldY);
+                    minY = Mathf.Min(minY, worldY);
+                    maxY = Mathf.Max(maxY, worldY);
                 }
+
+        minHeightOffset = minY - container.position.y;
+        maxHeightOffset = maxY - container.position.y;
     }
 
     private void LateUpdate()
     {
-        float surfaceY = Mathf.Lerp(minWorldY, maxWorldY, fillAmount);
+        float surfaceY = container.position.y +
+            Mathf.Lerp(minHeightOffset, maxHeightOffset, fillAmount);
 
         Vector3 planePoint = new Vector3(
-            0f,
+            container.position.x,
             surfaceY,
-            0f
+            container.position.z
         );
 
         liquidMaterial.SetVector(PlanePoint, planePoint);

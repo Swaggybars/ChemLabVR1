@@ -6,6 +6,18 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/_Project/Scenes/MainMenu.unity
+    guid: 3166a29004730244696cda4b9bac93cb
+  - enabled: 1
+    path: Assets/_Project/Scenes/TestScene.unity
+    guid: 089c6996a06b6594ea0d0e3f2f37532a
+  - enabled: 1
+    path: Assets/_Project/Scenes/ScenarioSelection.unity
+    guid: 4b855b406a965874383da9eb160621b4
+  - enabled: 1
+    path: Assets/_Project/Scenes/Experiment_Na_Water.unity
+    guid: b6939777eefd2e44ab55ecf931b76bd5
+  - enabled: 1
     path: Assets/_Project/Scenes/Laboratory Scene.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
   - enabled: 0
