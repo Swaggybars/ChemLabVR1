@@ -13,6 +13,19 @@
 
 **Sonraki cihaz testinde** — Simülatör kaydında OpenXR kumanda yakınlık profili, el takibi ve ses çıkışı mesajları da var. Kumandayla tutuşu, el takibini ve ses çıkışını ayrı doğrula. İki girişin aynı anda kullanılması teslim koşulu değil.
 
+## 13 Aralık 2026 · Masa düzeni ve tutma testi
+
+Yedi ana grubun altında 23 alt grup bulunuyor. `01 Deney Masası` içindeki `Kaplar`, `Tüpler ve Stand`, `Test Küpü` ve `Tezgâh` bölümleri çalışma alanını oluşturuyor. Kamerayı `02 VR ve Giriş > Meta XR` altında bulabilirsin.
+
+| Kontrol | Sonuç |
+|---|---|
+| Kayıt ve yeniden yükleme | 348 kök nesne 7 ana gruba taşındı. Toplam 2.896 nesnede eksik script sayısı 0. Mevcut prefab bağlantıları korundu. |
+| Yerleşim | Altı nesnenin başlangıç çarpışma sınırları masanın içinde. Birbirleriyle kesişmiyorlar. Tüpler, standla aynı yönde ve mesafede taşındı. |
+| Meta XR bağlantıları | Sulu beher, boş beher, Erlenmeyer, iki tüp ve küpte el ve kontrolcü bileşenleri kendi Rigidbody ve Grabbable bileşenlerine bağlı. |
+| Play Mode, otomatik | 6/6 geçti. Her Grabbable bileşenine sırayla kavrama, taşıma ve bırakma olayları gönderildi. Nesne başlangıç seviyesinin 66 cm altında tutulurken yerinde kaldı. Bırakıldığında ilk konumuna ve açısına döndü. |
+
+Bu kontrol, fiziksel el veya kontrolcü algılama testi kapsamına girmez. Cihazda her nesneyi ayrı ayrı tut, masanın başka bir yerine bırak ve orada kaldığını doğrula. Ardından masadan düşür. `BenchItemReturn`, nesne ilk yüksekliğinin 45 cm altına indiğinde ve artık tutulmadığında başlangıç konumuna döndürür. İlk APK bu masa düzeninden önce üretildi.
+
 ## 16 Aralık 2026 Çarşamba · İlk Quest 3 testi
 
 **Ön hazırlık** — APK'yı önceden üret. Sürüm adını ve kaynak kaydını eşleştir. Bekleyen değişiklik varsa belirt. Veri kablosu, şarj, cihaz erişimi ve yükleme yetkisini kontrol et. İkinci oturumda önceki çalışan APK da yanında olsun. Erişim süresini ilk derlemenin bitmesini bekleyerek harcama.

@@ -23,6 +23,8 @@
 - [ ] Yerel `LiberationSans SDF - Fallback.asset` değişikliğini ayrı incele. Türkçe karakterler, alt indisler ve ok işareti için gözlükte metin testi yap.
 - [x] Android derlemesi tamamlandı. Paket kimliği `com.chemlabvr.laboratory`. Android hedefi seçiliyken `ChemLabVR/Build Quest Lab APK` komutu yalnızca laboratuvarı paketler. Sahne listesinin normal başlangıcı değişmez.
 - [x] Eski kamera düzenindeki `DollyTrack1`, `CM vcam1` ve `cm` nesnelerinin eksik script kayıtları temizlendi. XR kamerası korundu.
+- [x] Laboratuvar yedi ana grupta düzenlendi. Deney masasındaki altı nesnenin tutma bağlantıları ve düştükten sonra masaya dönmesi Play Mode’da kontrol edildi.
+- [ ] Sıradaki geliştirme adımı `ExperimentData` ve `ExperimentManager` üzerinden EXP001’in rehberli akışı. 16 Aralık öncesi yeni masayı içeren APK üretip imza, paket ve sürüm kaydını yenile.
 - [ ] Yeni çalışmalar için `Assets/_Project` altında kal. Satın alınmış paketlere yeni davranışları prefab varyantıyla ekle. Mevcut dosyaları topluca taşıma. MVP boyunca yeni ücretli içerik ve gereksiz paket yükseltmesi yok.
 
 ## 2. İlk deneyle birlikte kurulacak ortak sistem
@@ -92,6 +94,7 @@ Her deneyde **kısa teori, adım adım yönerge, kimyasal kartları, güvenlik u
 
 - **Sen** — Proje kararları, kodu anlama ve doğrulama, Unity sahnesi, cihaz testleri, kendi bulguların, rapor ve başvuru onayı. Her oturum sonunda neyi neden değiştirdiğini ve ne gözlediğini yaz.
 - **Codex desteği** — Teknik tasarım seçenekleri, birlikte kod inceleme, hata ayıklama, doğrulama ve kısa açıklamalar. Kullanılan desteği ve kendi katkılarını ayır. Kaynakları ve araç çıktılarını kontrol et.
+- **GitHub** — Her doğrulanmış aşama sonunda ilgili kaynak dosyalarını ayrı bir commit ile kaydet ve uzak depoya gönder. İlgisiz yerel değişiklikleri, derleme çıktılarını ve geçici araçları dışarıda bırak. Çakışmada uzak geçmişi koru.
 - **14 Aralık önceliği** — Lise öğrencileri hedef kitle olduğundan [çağrının 4.2.7–4.2.9 maddelerini](https://tubitak.gov.tr/sites/default/files/2026-10/2204_A_cagri_duyurusu_2026-2027.pdf#page=9) kontrol et. Katılımcısız teknik doğrulama için izin kapsamını okul ve gerekirse TÜBİTAK ile netleştir. Otomatik muafiyet varsayma. Gerekli izin ve onamlar olmadan öğrenci araştırmasına geçme. [MEB izin sistemi](https://arastirmaizinleri.meb.gov.tr/).
 - **Başvuru** — [2027 çağrısı](https://tubitak.gov.tr/sites/default/files/2026-10/2204_A_cagri_duyurusu_2026-2027.pdf) ve [proje rehberi](https://tubitak.gov.tr/sites/default/files/2026-10/2204A_proje_rehberi_2027.pdf) esas alınır. Başvuruda öğrencinin kendi becerisiyle tamamladığı ve açıklayabildiği kapsamı sun. Marka tanıtımından kaçın. Başlık en çok 15 kelime, özet 150–250 kelime, rapor Türkçe ve şablona uygun tek PDF, 2–20 sayfa. Belge adı kişisel bilgi içermesin ve 25 karakteri aşmasın. PDF üst sınırı 10 MB. İsteğe bağlı MP4 en çok 3 dakika ve 10 MB.
 - **Takvim** — [TÜBİTAK 2204-A](https://tubitak.gov.tr/tr/yarismalar/2204-lise-ogrencileri-arastirma-projeleri-yarismasi) son başvuru tarihi 4 Ocak 2027 saat 17.30. 1 Ocak iç teslim. Ek süreyi yükleme, belge ve son onay sorunları için koru. Değişiklikten sonra onayın tamamlandığını tekrar kontrol et.
