@@ -1,59 +1,88 @@
-
+using System;
 using UnityEngine;
 
+[DisallowMultipleComponent]
 public class ExperimentManager : MonoBehaviour
 {
-    public enum ExperimentState
-    {
-        NotStarted,
-        Running,
-        Completed
-    }
+    public enum ExperimentState { NotStarted, Running, Completed }
+    public enum Step { Introduction, Grab, Release, Observe, Results }
 
-    [Header("Experiment Information")]
     [SerializeField] private ExperimentData experimentData;
 
-    [Header("Experiment Status")]
-    [SerializeField] private ExperimentState currentState =
-        ExperimentState.NotStarted;
+    public event Action Changed;
+    public event Action<ExperimentData> ReactionRequested;
 
     public ExperimentData CurrentExperiment => experimentData;
-    public ExperimentState CurrentState => currentState;
+    public Step CurrentStep { get; private set; } = Step.Introduction;
+    public ExperimentState CurrentState => CurrentStep switch
+    {
+        Step.Introduction => ExperimentState.NotStarted,
+        Step.Results => ExperimentState.Completed,
+        _ => ExperimentState.Running
+    };
+
+    public bool TrySelectExperiment(ExperimentData data)
+    {
+        if (CurrentState == ExperimentState.Running || data == null || !data.IsReady)
+            return false;
+
+        experimentData = data;
+        ResetExperiment();
+        return true;
+    }
 
     public void StartExperiment()
     {
-        if (currentState != ExperimentState.NotStarted)
+        if (CurrentStep != Step.Introduction)
+            return;
+
+        if (experimentData == null || !experimentData.IsReady)
         {
-            Debug.LogWarning("Deney zaten başlatılmış!");
+            Debug.LogWarning("Deney verisi eksik. ExperimentData alanlarını kontrol edin.", this);
             return;
         }
 
-        currentState = ExperimentState.Running;
+        SetStep(Step.Grab);
+    }
 
-        Debug.Log(
-            experimentData != null
-                ? experimentData.experimentName + " deneyi başlatıldı."
-                : "Deney başlatıldı."
-        );
+    public bool TryGrab(ChemicalData chemical)
+    {
+        if (CurrentStep != Step.Grab || chemical == null || chemical != experimentData.reagent)
+            return false;
+
+        SetStep(Step.Release);
+        return true;
+    }
+
+    // A null target represents a drop outside a container or into an empty one.
+    public bool TryRelease(ChemicalData chemical, ChemicalData target)
+    {
+        if (CurrentStep != Step.Release || chemical == null || chemical != experimentData.reagent)
+            return false;
+
+        if (target == null || target != experimentData.targetChemical)
+        {
+            SetStep(Step.Grab);
+            return false;
+        }
+
+        SetStep(Step.Observe);
+        if (CurrentStep == Step.Observe)
+            ReactionRequested?.Invoke(experimentData);
+        return true;
     }
 
     public void CompleteExperiment()
     {
-        if (currentState != ExperimentState.Running)
-        {
-            Debug.LogWarning("Çalışan bir deney bulunmuyor!");
-            return;
-        }
-
-        currentState = ExperimentState.Completed;
-
-        Debug.Log("Deney başarıyla tamamlandı!");
+        if (CurrentStep == Step.Observe)
+            SetStep(Step.Results);
     }
 
-    public void ResetExperiment()
-    {
-        currentState = ExperimentState.NotStarted;
+    public void ResetExperiment() => SetStep(Step.Introduction);
 
-        Debug.Log("Deney sıfırlandı.");
+    private void SetStep(Step next)
+    {
+        CurrentStep = next;
+        Changed?.Invoke();
     }
 }

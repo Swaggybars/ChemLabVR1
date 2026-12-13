@@ -24,7 +24,9 @@
 - [x] Android derlemesi tamamlandı. Paket kimliği `com.chemlabvr.laboratory`. Android hedefi seçiliyken `ChemLabVR/Build Quest Lab APK` komutu yalnızca laboratuvarı paketler. Sahne listesinin normal başlangıcı değişmez.
 - [x] Eski kamera düzenindeki `DollyTrack1`, `CM vcam1` ve `cm` nesnelerinin eksik script kayıtları temizlendi. XR kamerası korundu.
 - [x] Laboratuvar yedi ana grupta düzenlendi. Deney masasındaki altı nesnenin tutma bağlantıları ve düştükten sonra masaya dönmesi Play Mode’da kontrol edildi.
-- [ ] Sıradaki geliştirme adımı `ExperimentData` ve `ExperimentManager` üzerinden EXP001’in rehberli akışı. 16 Aralık öncesi yeni masayı içeren APK üretip imza, paket ve sürüm kaydını yenile.
+- [x] EXP001 içeriği `ExperimentData` üzerinde tanımlandı. `ExperimentManager` tanıtım, kavrama, bırakma, gözlem ve sonucu yönetiyor. Laboratuvarda `01 Deney Masası` üzerinde EXP001 atanmış durumda.
+- [ ] Sırada sanal Na nesnesi, sulu beherde hedef algılama, Meta kavrama ve bırakma olayları, VR yönergeleri, kabarcık efekti ve fiziksel sıfırlama var. Masaüstü önizlemesindeki düğmeler yalnızca akışı sınar.
+- [ ] 16 Aralık öncesi yeni masayı içeren APK üretip imza, paket ve sürüm kaydını yenile.
 - [ ] Yeni çalışmalar için `Assets/_Project` altında kal. Satın alınmış paketlere yeni davranışları prefab varyantıyla ekle. Mevcut dosyaları topluca taşıma. MVP boyunca yeni ücretli içerik ve gereksiz paket yükseltmesi yok.
 
 ## 2. İlk deneyle birlikte kurulacak ortak sistem

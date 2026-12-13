@@ -26,6 +26,16 @@ Yedi ana grubun altında 23 alt grup bulunuyor. `01 Deney Masası` içindeki `Ka
 
 Bu kontrol, fiziksel el veya kontrolcü algılama testi kapsamına girmez. Cihazda her nesneyi ayrı ayrı tut, masanın başka bir yerine bırak ve orada kaldığını doğrula. Ardından masadan düşür. `BenchItemReturn`, nesne ilk yüksekliğinin 45 cm altına indiğinde ve artık tutulmadığında başlangıç konumuna döndürür. İlk APK bu masa düzeninden önce üretildi.
 
+## 13 Aralık 2026 · EXP001 akış testi
+
+Unity düzenleme modunda `ChemLabVR > Tests > Check EXP001` komutu kayıtlı önizleme sahnesini ayrı açıp kapatır. Başarı mesajı `EXP001 flow checks passed.` şeklindedir.
+
+- EXP001, sodyum, su ve önizleme bileşenlerinin bağlantıları doğrulandı. Laboratuvarda da deney yöneticisinin EXP001 verisine bağlı olduğu ayrıca kontrol edildi.
+- Deneyi başlatmadan kavrama, erken bitirme, yanlış nesne, boş hedef, yanlış hedef ve çift bırakma akışı hatalı ilerletmedi. Kavrama sırasında sıfırlama geçti.
+- İki ardışık turda her tur için tek tepkime isteği oluştu. Gözlemden sonra sonuca geçildi ve düğmeler başlangıç durumuna döndü.
+
+Elle denemek için `Experiment_Na_Water` sahnesinde Play'e bas. Deneyi başlat, ardından kavra, bırak, sonucu gör ve sıfırla düğmelerini kullan. Düğmeler VR girdisini taklit eder. Bu testte görsel efekt, yazıların gözlükte okunabilirliği, gerçek kavrama ve hedef algılama ölçülmedi.
+
 ## 16 Aralık 2026 Çarşamba · İlk Quest 3 testi
 
 **Ön hazırlık** — APK'yı önceden üret. Sürüm adını ve kaynak kaydını eşleştir. Bekleyen değişiklik varsa belirt. Veri kablosu, şarj, cihaz erişimi ve yükleme yetkisini kontrol et. İkinci oturumda önceki çalışan APK da yanında olsun. Erişim süresini ilk derlemenin bitmesini bekleyerek harcama.

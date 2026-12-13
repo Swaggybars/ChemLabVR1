@@ -26,11 +26,12 @@ public class ExperimentSelectionManager : MonoBehaviour
             return;
         }
 
+        int visibleCount = 0;
         for (int i = 0; i < experiments.Length; i++)
         {
             ExperimentData experiment = experiments[i];
 
-            if (experiment == null)
+            if (experiment == null || !experiment.IsReady)
                 continue;
 
             Button newButton = Instantiate(
@@ -42,7 +43,8 @@ public class ExperimentSelectionManager : MonoBehaviour
                 newButton.GetComponent<RectTransform>();
 
             buttonRect.anchoredPosition =
-                new Vector2(0, -i * 170f);
+                new Vector2(0, -visibleCount * 170f);
+            visibleCount++;
 
             TMP_Text buttonText =
                 newButton.GetComponentInChildren<TMP_Text>();
