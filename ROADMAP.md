@@ -2,7 +2,7 @@
 
 **Hedef** — Lise öğrencisi sanal laboratuvarda üç rehberli kimya deneyinden birini seçer, bir nesneyi kavrayıp hedefe bırakır, gözlemi denklemle ilişkilendirir ve deneyi yardımsız tekrarlayabilir.
 
-**Durum · 13 Aralık 2026** — İlk laboratuvar APK’sı derlendi, imza ve paket kontrolleri geçti. Simülatörde masaya erişim ve kavrama doğrulandı. 16 Aralık cihaz testi ve EXP001 bekliyor. [Test ve kanıt çizelgesi](TESTLER.md).
+**Durum · 14 Aralık 2026** — Ana menü, deney seçimi ve ortak laboratuvar bağlandı. EXP001'in ilk oynanabilir sürümü hazır. 16 Aralık cihaz testi bekliyor. [Test ve kanıt çizelgesi](TESTLER.md).
 
 ## Teslim kararları
 
@@ -21,24 +21,25 @@
 - [x] Geliştirme sahnesi `TestScene` genel derleme listesinden devre dışı bırakıldı. Dosyası korunuyor. Proje kodundaki yüklemeler sahne adına göre yapılıyor.
 - [x] 13 Aralık simülatör oturumunda 5 Aralık tarihli UI önizleme hatası tekrarlanmadı. C# derlemesi başarılı.
 - [ ] Yerel `LiberationSans SDF - Fallback.asset` değişikliğini ayrı incele. Türkçe karakterler, alt indisler ve ok işareti için gözlükte metin testi yap.
-- [x] Android derlemesi tamamlandı. Paket kimliği `com.chemlabvr.laboratory`. Android hedefi seçiliyken `ChemLabVR/Build Quest Lab APK` komutu yalnızca laboratuvarı paketler. Sahne listesinin normal başlangıcı değişmez.
+- [x] İlk Android derlemesi tamamlandı. Paket kimliği `com.chemlabvr.laboratory`. Android hedefi seçiliyken `ChemLabVR/Build Quest Lab APK` artık menülerle birlikte üç sahneyi `Builds/Quest/ChemLabVR.apk` olarak paketler. Eski `ChemLabVR-Lab.apk` korunur.
 - [x] Eski kamera düzenindeki `DollyTrack1`, `CM vcam1` ve `cm` nesnelerinin eksik script kayıtları temizlendi. XR kamerası korundu.
 - [x] Laboratuvar yedi ana grupta düzenlendi. Deney masasındaki altı nesnenin tutma bağlantıları ve düştükten sonra masaya dönmesi Play Mode’da kontrol edildi.
 - [x] EXP001 içeriği `ExperimentData` üzerinde tanımlandı. `ExperimentManager` tanıtım, kavrama, bırakma, gözlem ve sonucu yönetiyor. Laboratuvarda `01 Deney Masası` üzerinde EXP001 atanmış durumda.
-- [ ] Sırada sanal Na nesnesi, sulu beherde hedef algılama, Meta kavrama ve bırakma olayları, VR yönergeleri, kabarcık efekti ve fiziksel sıfırlama var. Masaüstü önizlemesindeki düğmeler yalnızca akışı sınar.
-- [ ] 16 Aralık öncesi yeni masayı içeren APK üretip imza, paket ve sürüm kaydını yenile.
+- [x] Sanal Na simgesi, sulu beherde hedef algılama, Meta kavrama ve bırakma olayları, VR yönergeleri, kabarcık efekti ve fiziksel sıfırlama eklendi.
+- [x] 14 Aralık'ta menüler, yeni masa ve EXP001 içeren 1.1 (2) APK üretildi. Paket, imza, hizalama ve üç sahnenin sırası doğrulandı.
+- [ ] 16 Aralık'ta Quest 3 üzerinde menüleri, panelin okunabilirliğini ve tam deneyi doğrula.
 - [ ] Yeni çalışmalar için `Assets/_Project` altında kal. Satın alınmış paketlere yeni davranışları prefab varyantıyla ekle. Mevcut dosyaları topluca taşıma. MVP boyunca yeni ücretli içerik ve gereksiz paket yükseltmesi yok.
 
 ## 2. İlk deneyle birlikte kurulacak ortak sistem
 
-**Önerilen mimari değişiklik** — Önceki taslak her deney için ayrı sahne öngörüyordu. Bu süre için tek laboratuvar, tek etkileşim düzeni ve deney başına bir veri dosyası öneriyorum. Yeni sahne kopyalarında XR ve menü bağlantılarını tekrar tekrar kurma riskini azaltır. Mevcut sahneler geçiş doğrulanana kadar korunur.
+**Sahne mimarisi** — `MainMenu → ScenarioSelection → Laboratory Scene`. Tüm deneyler aynı masayı, XR düzenini ve rehber panelini paylaşır. Her deney için bir `ExperimentData` oluştur ve `ScenarioSelection` içindeki `ExperimentSelectionManager.experiments` listesine ekle. Seçilen veri laboratuvar yüklenince bir kez okunur. Laboratuvarı doğrudan açarsan varsayılan EXP001 başlar. `Experiment_Na_Water` yalnızca masaüstü önizlemesi için korunur ve APK dışında kalır.
 
 | Parça | Uygulama kararı | Doğrulama |
 |---|---|---|
 | Laboratuvar | Mevcut `Laboratory Scene` temel alınır. Bir masa ve sabit başlangıç noktası. Aktif Meta kamera düzenini kullan, devre dışı XR Origin'i açma. | İlk APK laboratuvara doğrudan girer. Gözlükte tek görüntü ve erişilebilir masa. |
 | Kontrol | Sanal nesneyi doğrudan kavra. Kontrolcüyle yakın tutuş öncelikli, mevcut el takibi korunur. İlk cihaz denemesinde daha güvenilir olanı seç. | Kullanıcı maşa, joystick veya oda içinde yürüyüş olmadan tamamlar. İkinci giriş yöntemi teslim koşulu değildir. |
 | Veri | Mevcut `ExperimentData` içine teori, iki `ChemicalData` referansı, adımlar, hedef, görsel etki, denklem ve sonuç ekle. Kimyasal adı, formülü, açıklaması ve uyarısını kartlarda mevcut kaynaktan oku. | Kimlikler benzersiz. Eksik içeriği olan senaryo seçimde görünmez. |
-| Seçim | `ExperimentSelectionManager` içindeki liste ve düğme üretimini koru. Ortak sahnede seçilen veriyi yöneticiye aktar. Tek deneyli modda ilk kart doğrudan açılır. | Yeni deney sahne adıyla ayrı bir sahne yüklemeden başlar. Üç kart üst üste binmez. |
+| Seçim | İlk hazır deney açılır. İkinci bir hazır deney eklenince oklarla kartlar arasında geçilir. | Yalnızca seçilen deneyin kartı görünür. |
 | Akış | `ExperimentManager` adımları yönetir. Tanıtım → hazır → kavrandı → hedefe bırakıldı → gözlem → sonuç. Bir adımı yalnızca beklenen olay ilerletir. | Test amaçlı “Tamamla” düğmesine ihtiyaç kalmaz. Yanlış nesne ve tekrar temas sonucu tetiklemez. |
 | Kap ve tepkime | `LiquidContainer` sıvıyı ve doluluk oranını tutar. Katı nesne kendine ait kimliği taşır. Hedef, bırakılan kimlik ile kaptaki kimliği deney tanımıyla karşılaştırır. | Katıyı sıvı miktarına eklemeden tanımlı görsel sonuç bir kez çalışır. Serbest karışım veya sürekli akış gerekmez. |
 | Görsel | Altı kap prefabındaki başlangıç miktarı sıfır. Deney yüklenirken sıvıyı ve miktarı açıkça ata. `Beaker liquid` gibi alt nesneleri boş, kısmi ve dolu durumlarla göster. | Sıfırda sıvı görünmez. Dolu kap ile veri tutarlıdır. Shader sorununda basit renkli model yeterlidir. |
@@ -64,11 +65,11 @@ Her deneyde **kısa teori, adım adım yönerge, kimyasal kartları, güvenlik u
 
 | Tarih | Saat | Oturum sonunda elde edilecek çıktı |
 |---|---:|---|
-| 14 Pzt | 1 | `Laboratory Scene` sahnesinde simülatörle masaya erişimi ve kavramayı kontrol et. Console uyarılarını incele. ARBİS ve izin kapsamını kontrol et. |
-| 15 Sal | 1 | Simülatörde sorun varsa gider ve APK’yı tekrar doğrula. Sorun yoksa EXP001 veri alanlarına başla. Gözlük için kablo ve kurulum yetkisini kontrol et. |
+| 14 Pzt | 1 | `MainMenu` sahnesinden başla. Menü geçişlerini, simgenin hedefe bırakılmasını, masaya dönüşü ve tekrar oynamayı simülatörde kontrol et. ARBİS ve izin kapsamını kontrol et. |
+| 15 Sal | 1 | Simülatör geri bildirimini değerlendir. Değişiklik gerekirse APK’yı yeniden üretip doğrula. Gözlük için kablo ve kurulum yetkisini kontrol et. |
 | **16 Çar** | 1 | **Quest 3 oturumu A.** Kurulum, bilgisayardan bağımsız açılış, görüntü, masa konumu ve kavrama. Sonuçları [test çizelgesine](TESTLER.md) yaz. EXP001 bu oturum için şart değil. |
-| 17 Per | 1 | Cihazdaki engelleri önceliklendir. EXP001 veri alanlarını ve örnek içeriğini hazırla. |
-| 18 Cum | 1 | Ortak adım akışını kavrama ve bırakma olaylarına bağla. Hedefi ıskalamak deneyi bitirmesin. |
+| 17 Per | 1 | Cihazdaki engelleri önceliklendir. Menü yüksekliğini, yazı boyutunu ve hedef hassasiyetini kullanıcı gözlemine göre düzelt. |
+| 18 Cum | 1 | Kimyasal bilgi kartlarını gözden geçir. EXP001'de yanlış hedef ve tekrar testlerini tamamla. |
 | 19 Cmt | 3 | Sanal sodyum, dolu kap, tek seferlik gözlem ve sıfırlamayı simülatörde dene. Teori, kart ve uyarı panelini bağla. Raporun problem ve amaç taslağını aç. |
 | 20 Paz | 3 | EXP001 yönerge, denklem, sonuç ve tekrar dahil uçtan uca çalışıyor. İlk kararlı sürüm ve ekran kaydı saklandı. Rapor yöntem taslağı var. |
 | 21 Pzt | 1 | İlk deneydeki aksaklıklar giderildi. Yeni deney ekleme adımları ve gerekli veri alanları sabitlendi. |

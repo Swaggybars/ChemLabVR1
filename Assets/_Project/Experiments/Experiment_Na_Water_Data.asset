@@ -14,8 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ExperimentData
   experimentID: EXP001
   experimentName: Sodyum ve Su
-  description: "Sodyumun su ile etkile\u015Fiminin sanal ortamda incelenmesi."
-  sceneName: Experiment_Na_Water
+  description: "Sodyumun suyla etkileşimini incele ve açığa çıkan gazı keşfet."
   thumbnail: {fileID: 0}
   theory: "Sodyum bir alkali metaldir. Suyla tepkimesinde ısı açığa çıkar ve gaz oluşur."
   safetyWarning: "Yalnızca sanal deney. Gerçekte denemeyin. Isı ve yanıcı hidrojen gazı ciddi tehlike oluşturur."

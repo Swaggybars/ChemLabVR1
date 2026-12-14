@@ -13,9 +13,6 @@ public class ExperimentData : ScriptableObject
     [TextArea(3, 6)]
     public string description;
 
-    [Header("Scene Settings")]
-    public string sceneName;
-
     [Header("Visual Settings")]
     public Sprite thumbnail;
 

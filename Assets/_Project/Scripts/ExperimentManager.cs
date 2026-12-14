@@ -13,6 +13,12 @@ public class ExperimentManager : MonoBehaviour
     public event Action<ExperimentData> ReactionRequested;
 
     public ExperimentData CurrentExperiment => experimentData;
+
+    private void Awake()
+    {
+        var selection = ExperimentSelectionManager.TakeSelection();
+        if (selection != null) TrySelectExperiment(selection);
+    }
     public Step CurrentStep { get; private set; } = Step.Introduction;
     public ExperimentState CurrentState => CurrentStep switch
     {

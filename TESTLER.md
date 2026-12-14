@@ -36,7 +36,32 @@ Unity düzenleme modunda `ChemLabVR > Tests > Check EXP001` komutu kayıtlı ön
 
 Elle denemek için `Experiment_Na_Water` sahnesinde Play'e bas. Deneyi başlat, ardından kavra, bırak, sonucu gör ve sıfırla düğmelerini kullan. Düğmeler VR girdisini taklit eder. Bu testte görsel efekt, yazıların gözlükte okunabilirliği, gerçek kavrama ve hedef algılama ölçülmedi.
 
+## 14 Aralık 2026 · Menüden laboratuvara
+
+Geliştirici, altı nesneyi simülatörde tutabildiğini ve masaya rahat eriştiğini doğruladı. Düşürülen nesnelerin havada asılı kaldığını bildirdi. İlk otomatik test yalnızca fizik gövdesinin konumunu kontrol ettiği için bu sorun gözden kaçmıştı. Yeni testte sulu beherin fizik gövdesi geri dönerken görünür konumu ve altındaki hedefin masa dışında kaldığı gözlendi.
+
+`BenchItemReturn` artık tezgâhın çarpışma sınırını kullanıyor. Merkez, tabla yüzeyinin 8 cm altına inince veya nesne 0,45 saniye boyunca masa dışında kalınca ilk pozuna dönüyor. Dönüş sırasında ara kareler için tutulan eski poz temizleniyor, fizik gövdesi ve görünür nesne birlikte güncelleniyor. Elde tutulan nesneye müdahale edilmiyor.
+
+| Unity Play Mode + Meta XR Simulator | Sonuç |
+|---|---|
+| Ana menü | Kamera yönü ilk düğmeye çevrildi. Beklemeyle deney seçimi açıldı. Geri, yeniden giriş, laboratuvara geçiş ve seçim ekranına dönüş düğme olaylarıyla doğrulandı. |
+| Masa | 6/6 geçti. Kavrama sırasında masa dışına taşıma, havada sabit bırakma, tabla üstünde tutma, seviye altı ve yerçekimiyle düşüş sınandı. Başlangıca dönüşte hem Rigidbody hem Transform için 1 cm tolerans kullanıldı. |
+| EXP001 | İki otomatik tur geçti. Her turda yanlış bırakma reddedildi. Doğru bırakmada bir tepkime ve aktif kabarcık oluştu. Sonuç ve tekrar sonrasında simge başlangıca döndü. |
+| Kapsam | Meta kavrama olayları kodla üretildi. Bu test, fiziksel kontrolcü, gerçek el takibi, gözlükte okunabilirlik veya kullanıcının elle tamamladığı deney turu olarak sayılmaz. |
+
+**Tekrar çalıştırma** — Unity kapalıyken proje kökünde PowerShell ile aşağıdaki komutu kullan. Test kendisi Play Mode'dan çıkar. `-quit` eklemek testi yarıda bırakır. Grafik cihazı gerekli. Günlükte `LAB E2E RESULT 0` başarıyı gösterir. İlk denemelerde grafiksiz XR başlatma ve Play Mode içinden doğrudan uygulamayı kapatma sırasında çökme görüldü. Son koşuda Direct3D 11 ile önce Play Mode kapatıldı.
+
+```powershell
+& 'D:\UnityHub\Editor\6000.6.0f1\Editor\Unity.exe' -batchmode -force-d3d11 -projectPath "$PWD" -executeMethod BenchRun.Run -logFile "$PWD\Logs\BenchRun.log"
+```
+
+**Elle kontrol** — `MainMenu` sahnesinden Play'e bas. Baş yönünü düğmede 1,5 saniye tut veya kontrolcü tetiğini kullan. Deney seçimi üzerinden laboratuvara gir. Önce sulu beheri düşür, hedefin de beherle masaya döndüğünü doğrula. Deneyi başlat. Sanal Na simgesini önce hedef dışında, ardından turkuaz halkada bırak. Sonuç, tekrar deneme ve seçim ekranına dönüşü kontrol et.
+
 ## 16 Aralık 2026 Çarşamba · İlk Quest 3 testi
+
+**14 Aralık · Güncel cihaz adayı** — `Builds/Quest/ChemLabVR.apk`, 103.362.801 bayt, `com.chemlabvr.laboratory`, 1.1 (2), ARM64. APK v2 imzası ve zipalign geçti. Paket içindeki sahne sırası `MainMenu → ScenarioSelection → Laboratory Scene`. VR baş takibi ve isteğe bağlı el takibi manifestte doğrulandı. İlk testte bu dosyayı kullan.
+
+SHA-256 `ADE418322E888FAFC4A3736D5D60FADEE795666F3F2FE3FDEB474AA06F5D2FA9`
 
 **Ön hazırlık** — APK'yı önceden üret. Sürüm adını ve kaynak kaydını eşleştir. Bekleyen değişiklik varsa belirt. Veri kablosu, şarj, cihaz erişimi ve yükleme yetkisini kontrol et. İkinci oturumda önceki çalışan APK da yanında olsun. Erişim süresini ilk derlemenin bitmesini bekleyerek harcama.
 
@@ -57,7 +82,7 @@ Kaynak tabanı `414c444` ve yerel değişiklikler. Masa önündeki kamera başla
 
 | APK sürümü | Bağımsız açılış ve tekrar | İki gözde görüntü ve masa hizası | Kontrolcü başarılı / 5 | El takibi başarılı / 5 | İlk hata veya kayıt |
 |---|---|---|---|---|---|
-| 1.0 (1) · C79AD031 | Bekliyor | — | — | — | — |
+| 1.1 (2) · ADE41832 | Bekliyor | — | — | — | — |
 
 ## Kabul kontrolü
 
