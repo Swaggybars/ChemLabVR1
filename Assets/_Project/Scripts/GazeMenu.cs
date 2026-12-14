@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR;
 using UnityEngine.EventSystems;
+using UnityEngine.SpatialTracking;
 
 // World space for stereo rendering. Standard UI raycasting remains available on desktop.
 [RequireComponent(typeof(Canvas))]
@@ -16,13 +17,22 @@ public sealed class GazeMenu : MonoBehaviour
     private float elapsed;
     private bool triggered, positioned, pressed;
 
-    private void Start()
+    private void Awake()
     {
         canvas = GetComponent<Canvas>();
         eye = canvas.worldCamera ? canvas.worldCamera : Camera.main;
         canvas.worldCamera = eye;
+        // Only the two menu cameras use a fixed viewpoint. Keep rotation for gaze selection.
+        if (positionAtLaunch && eye && eye.TryGetComponent(out TrackedPoseDriver driver))
+            driver.trackingType = TrackedPoseDriver.TrackingType.RotationOnly;
+    }
+
+    private void Start()
+    {
         buttons = GetComponentsInChildren<Button>(true);
-        if (!Application.isMobilePlatform && !XRSettings.isDeviceActive && positionAtLaunch && !Application.isBatchMode)
+        // An XR loader can be running before the simulator publishes its first pose.
+        if (positionAtLaunch && !Application.isMobilePlatform && !Application.isBatchMode &&
+            !XRSettings.enabled && !XRSettings.isDeviceActive)
         {
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             var scaler = GetComponent<CanvasScaler>();

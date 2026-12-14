@@ -27,7 +27,10 @@
 - [x] EXP001 içeriği `ExperimentData` üzerinde tanımlandı. `ExperimentManager` tanıtım, kavrama, bırakma, gözlem ve sonucu yönetiyor. Laboratuvarda `01 Deney Masası` üzerinde EXP001 atanmış durumda.
 - [x] Sanal Na simgesi, sulu beherde hedef algılama, Meta kavrama ve bırakma olayları, VR yönergeleri, kabarcık efekti ve fiziksel sıfırlama eklendi.
 - [x] 14 Aralık'ta menüler, yeni masa ve EXP001 içeren 1.1 (2) APK üretildi. Paket, imza, hizalama ve üç sahnenin sırası doğrulandı.
-- [ ] 16 Aralık'ta Quest 3 üzerinde menüleri, panelin okunabilirliğini ve tam deneyi doğrula.
+- [x] 14 Aralık'ta laboratuvara geçişteki geçersiz el pozları giderildi. Menüdeki konum kilidi, iki tur ve editörde çıkış tekrar sınandı.
+- [x] Düzeltilen sürüm 1.2 (3) olarak derlendi. `Quest-Kur.cmd --check` APK ve ADB yolunu doğruladı. USB ile kurulum fiziksel cihaz bekliyor.
+- [ ] 16 Aralık öncesinde [Quest kurulum kılavuzundaki](QUEST-KURULUM.md) hesap, yetki, sürücü ve kablo kontrollerini tamamla.
+- [ ] 16 Aralık'ta Quest 3 üzerinde menüleri, panelin okunabilirliğini, el ve kontrolcü takibini, tam deneyi ve çıkışı doğrula. Unity'nin Android için verdiği çift giriş sistemi uyarısını değerlendir.
 - [ ] Yeni çalışmalar için `Assets/_Project` altında kal. Satın alınmış paketlere yeni davranışları prefab varyantıyla ekle. Mevcut dosyaları topluca taşıma. MVP boyunca yeni ücretli içerik ve gereksiz paket yükseltmesi yok.
 
 ## 2. İlk deneyle birlikte kurulacak ortak sistem

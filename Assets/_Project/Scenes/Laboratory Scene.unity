@@ -20565,7 +20565,7 @@ MonoBehaviour:
   useIPDInPositionTracking: 1
   resetTrackerOnLoad: 0
   AllowRecenter: 1
-  LateControllerUpdate: 1
+  LateControllerUpdate: 0
   LateLatching: 0
   controllerDrivenHandPosesType: 0
   SimultaneousHandsAndControllersEnabled: 0

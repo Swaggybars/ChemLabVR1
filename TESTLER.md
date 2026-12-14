@@ -57,9 +57,21 @@ Geliştirici, altı nesneyi simülatörde tutabildiğini ve masaya rahat erişti
 
 **Elle kontrol** — `MainMenu` sahnesinden Play'e bas. Baş yönünü düğmede 1,5 saniye tut veya kontrolcü tetiğini kullan. Deney seçimi üzerinden laboratuvara gir. Önce sulu beheri düşür, hedefin de beherle masaya döndüğünü doğrula. Deneyi başlat. Sanal Na simgesini önce hedef dışında, ardından turkuaz halkada bırak. Sonuç, tekrar deneme ve seçim ekranına dönüşü kontrol et.
 
+## 14 Aralık 2026 · Laboratuvara geçişte donma
+
+Kullanıcının paylaştığı dört hata, iki elin konumu ve dönüşüne yazılan geçersiz `NaN` değerleriydi. Unity günlüğünde her biri 999 kez tekrarlandı. Tamamı `OVRCameraRig.OnBeforeRenderCallback → UpdateAnchors` içinde oluştu. Laboratuvardaki `OVRManager.LateControllerUpdate` kapatıldı. Normal kare güncellemesi, baş takibi ve kavrama açık kaldı.
+
+**Düzeltme sonrası** — Kullanıcının açık Unity editöründe Meta XR Simulator ile ana menüden başlayıp seçim, geri dönüş, laboratuvar, altı nesnenin düşüşü, iki tam EXP001 turu, seçim ve ana menüye dönüş sınandı. Testteki el etkileşimleri otomatik olaylarla üretildi. Sonuçta yeni `NaN` mesajı ve kırmızı hata sayısı sıfırdı. İki menüde `RotationOnly` doğrulandı. Çıkış düğmesinin olayı Play Mode'u sonlandırdı. Editörün Console panelinde 7 uyarı bulunuyordu.
+
+**Cihazda kontrol** — Unity, Android için `Active Input Handling = Both` hakkında uyarı verdi. Bu sürümde mevcut giriş ayarı korundu. Fiziksel cihazda kumanda, el takibi, baş hareketleri ve uygulamadan çıkışı ayrı dene. [Kurulum ve sorun giderme](QUEST-KURULUM.md)
+
 ## 16 Aralık 2026 Çarşamba · İlk Quest 3 testi
 
-**14 Aralık · Güncel cihaz adayı** — `Builds/Quest/ChemLabVR.apk`, 103.362.801 bayt, `com.chemlabvr.laboratory`, 1.1 (2), ARM64. APK v2 imzası ve zipalign geçti. Paket içindeki sahne sırası `MainMenu → ScenarioSelection → Laboratory Scene`. VR baş takibi ve isteğe bağlı el takibi manifestte doğrulandı. İlk testte bu dosyayı kullan.
+**14 Aralık · Güncel cihaz adayı** — `Builds/Quest/ChemLabVR.apk`, 102.888.689 bayt, `com.chemlabvr.laboratory`, 1.2 (3), ARM64. APK v2 imzası ve zipalign geçti. Paket içindeki sahne sırası `MainMenu → ScenarioSelection → Laboratory Scene`. Uygulama adı `ChemLabVR1`. VR baş takibi ve isteğe bağlı el takibi manifestte doğrulandı. İlk testte bu dosyayı kullan.
+
+SHA-256 `F15E148082FA01C7CDB68E7807EEB11197DDD5952CDD59863A06AA3989E7478D`
+
+**Önceki sürüm** — `Builds/Quest/ChemLabVR-1.1.apk`, 103.362.801 bayt, 1.1 (2). Menü ve el takibi düzeltmelerinden önceki yedek.
 
 SHA-256 `ADE418322E888FAFC4A3736D5D60FADEE795666F3F2FE3FDEB474AA06F5D2FA9`
 
@@ -82,7 +94,7 @@ Kaynak tabanı `414c444` ve yerel değişiklikler. Masa önündeki kamera başla
 
 | APK sürümü | Bağımsız açılış ve tekrar | İki gözde görüntü ve masa hizası | Kontrolcü başarılı / 5 | El takibi başarılı / 5 | İlk hata veya kayıt |
 |---|---|---|---|---|---|
-| 1.1 (2) · ADE41832 | Bekliyor | — | — | — | — |
+| 1.2 (3) · F15E1480 | Bekliyor | — | — | — | — |
 
 ## Kabul kontrolü
 

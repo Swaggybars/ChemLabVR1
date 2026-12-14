@@ -43,12 +43,19 @@ public static class BenchRun
     static IEnumerator Guard(IEnumerator test)
     {
         int result = 0;
+        void CheckTracking(string message, string stack, LogType type)
+        {
+            if (message.Contains("HandAnchor") && message.Contains("NaN"))
+                result = 1;
+        }
+        Application.logMessageReceived += CheckTracking;
         while(true)
         {
             try { if (!test.MoveNext()) break; }
             catch(Exception ex) { Debug.LogException(ex);result=1;break; }
             yield return test.Current;
         }
+        Application.logMessageReceived -= CheckTracking;
         Debug.Log("LAB E2E RESULT "+result);
         SessionState.SetInt("BenchExit",result);
         EditorApplication.ExitPlaymode();
@@ -58,6 +65,12 @@ public static class BenchRun
     {
         string actual=SceneManager.GetActiveScene().name;
         if(actual!=name) throw new Exception("Expected "+name+" got "+actual);
+        if (name == "MainMenu" || name == "ScenarioSelection")
+        {
+            var driver = Camera.main.GetComponent<UnityEngine.SpatialTracking.TrackedPoseDriver>();
+            if (!driver || driver.trackingType != UnityEngine.SpatialTracking.TrackedPoseDriver.TrackingType.RotationOnly)
+                throw new Exception("Menu translation is not locked: " + name);
+        }
         Debug.Log("SCENE PASS "+name);
     }
 
@@ -69,8 +82,13 @@ public static class BenchRun
         var face = ui.GetComponent<Canvas>().worldCamera.transform;
         var driver = face.GetComponent<UnityEngine.SpatialTracking.TrackedPoseDriver>();
         driver.enabled = false;
-        face.LookAt(GameObject.Find("Deneyleri keşfet").transform);
-        yield return new WaitForSecondsRealtime(1.8f);
+        var launch = GameObject.Find("Deneyleri keşfet").GetComponentInParent<Button>().transform;
+        float deadline = Time.realtimeSinceStartup + 6f;
+        while (launch && face && Time.realtimeSinceStartup < deadline)
+        {
+            face.LookAt(launch);
+            yield return null;
+        }
         yield return new WaitForSeconds(.35f);
         Scene("ScenarioSelection");
         GameObject.Find("Ana menü").GetComponent<Button>().onClick.Invoke();
@@ -83,6 +101,8 @@ public static class BenchRun
         pick.enter.onClick.Invoke();
         yield return new WaitForSeconds(.55f);
         Scene("Laboratory Scene");
+        if (OVRManager.instance == null || OVRManager.instance.LateControllerUpdate)
+            throw new Exception("Laboratory requires regular controller tracking without a late pose write.");
         var lab=Object.FindAnyObjectByType<GuidedBench>();
         var manager=lab.GetComponent<ExperimentManager>();
         int reactions=0;
