@@ -65,9 +65,28 @@ Kullanıcının paylaştığı dört hata, iki elin konumu ve dönüşüne yazı
 
 **Cihazda kontrol** — Unity, Android için `Active Input Handling = Both` hakkında uyarı verdi. Bu sürümde mevcut giriş ayarı korundu. Fiziksel cihazda kumanda, el takibi, baş hareketleri ve uygulamadan çıkışı ayrı dene. [Kurulum ve sorun giderme](QUEST-KURULUM.md)
 
+## 16 Aralık 2026 · EXP001 dolap ve yüzey tepkimesi
+
+Unity 6000.6.0f1 Play Mode'da `BenchRun` ile ana menüden seçim ekranına, oradan laboratuvara ve tekrar seçime geçildi. İlk çalıştırmada etkin olmayan malzemelerin sıfırlanması hata verdi. Liste aktif malzemelerle sınırlandı. Son çalıştırmada iki tur tamamlandı, hata sayısı sıfırdı.
+
+| Kontrol | Gözlem |
+|---|---|
+| Malzeme erişimi | İki etkin nesne var. Dolap kapalıyken ikisi de kilitli. Açıldıktan sonra beherin, dolum bitince maşanın el ve kontrolcü bileşenleri etkinleşti. |
+| Düşüş ve yerleştirme | İki nesne düşme kontrolünü geçti. Hedef dışında bırakılan boş beher dolaba döndü. Tabana yerleştiğinde yeniden kavrama kilitlendi. Dolum sırasında akış ve kısmi doluluk, bitişte yarım kapasite doğrulandı. |
+| Tepkime | Hatalı bırakmada maşa geri döndü. Geçerli bırakmada her turda tek tepkime, hareketli tanecik ve kabarcıklar gözlendi. Ayrı tutuşma kaydında ışık yandı ve tepkime sayısı değişmedi. |
+| Panel ve tekrar | Sonuç metni taştı mı diye kontrol edildi. Açık kapağın düğmeyi kısmen kapattığı görüldü ve panel taşındı. Yeni konumdan düğme görünüyor. Yeniden başlatınca dolap kapandı, beher boşaldı. |
+
+Kavrama olayları yazılımla üretildi. Gözlükte sağ bölmeye erişimi, maşanın ucunu hizalamayı, iki gözde efektleri, sesleri ve kare hızını ayrıca dene. [Güncel deneme sırası](QUEST-KURULUM.md#4-ilk-açılış-ve-test).
+
+**Bilimsel kapsam** — [Royal Society of Chemistry](https://edu.rsc.org/experiments/reactivity-trends-of-the-alkali-metals/731.article) ve [Chemguide](https://www.chemguide.co.uk/inorganic/group1/reacth2o.html) temel alındı. Yaklaşık −184 kJ/mol değeri bir mol sodyum içindir. Animasyonun süresi, hareket ve tutuşma görsel anlatım amaçlıdır. Model sıcaklık veya basınç hesaplamaz. Ekrandaki adımlar yalnızca sanal istasyonda geçerlidir.
+
 ## 16 Aralık 2026 Çarşamba · İlk Quest 3 testi
 
-**14 Aralık · Güncel cihaz adayı** — `Builds/Quest/ChemLabVR.apk`, 102.888.689 bayt, `com.chemlabvr.laboratory`, 1.2 (3), ARM64. APK v2 imzası ve zipalign geçti. Paket içindeki sahne sırası `MainMenu → ScenarioSelection → Laboratory Scene`. Uygulama adı `ChemLabVR1`. VR baş takibi ve isteğe bağlı el takibi manifestte doğrulandı. İlk testte bu dosyayı kullan.
+**16 Aralık · Güncel cihaz adayı** — `Builds/Quest/ChemLabVR.apk`, 103.013.757 bayt, `com.chemlabvr.laboratory`, 1.3 (4), ARM64. Uygulama adı `ChemLabVR1`. APK v2 imzası, zipalign, baş ve isteğe bağlı el takibi bildirimleri ile `Quest-Kur.cmd --check` doğrulandı. Android için çift giriş sistemi uyarısı sürüyor. Fiziksel cihazda kontrolcü ve el takibini ayrı ayrı dene. Bu bilgisayardaki Unity görüntüleri ve test günlüğü `Builds/Quest/Onizleme-1.3/` klasöründe.
+
+SHA-256 `812B3518455D36EA107D37F1BCE3D9E6B1DEF279D52AB390784F089F39037836`
+
+**14 Aralık · Önceki sürüm** — `Builds/Quest/ChemLabVR-1.2.apk`, 102.888.689 bayt, `com.chemlabvr.laboratory`, 1.2 (3), ARM64. APK v2 imzası ve zipalign geçti. Paket içindeki sahne sırası `MainMenu → ScenarioSelection → Laboratory Scene`. Uygulama adı `ChemLabVR1`. VR baş takibi ve isteğe bağlı el takibi manifestte doğrulandı.
 
 SHA-256 `F15E148082FA01C7CDB68E7807EEB11197DDD5952CDD59863A06AA3989E7478D`
 
@@ -94,7 +113,8 @@ Kaynak tabanı `414c444` ve yerel değişiklikler. Masa önündeki kamera başla
 
 | APK sürümü | Bağımsız açılış ve tekrar | İki gözde görüntü ve masa hizası | Kontrolcü başarılı / 5 | El takibi başarılı / 5 | İlk hata veya kayıt |
 |---|---|---|---|---|---|
-| 1.2 (3) · F15E1480 | Bekliyor | — | — | — | — |
+| 1.3 (4) · 812B3518 | Bekliyor | — | — | — | — |
+| 1.2 (3) · F15E1480 | Yedek | — | — | — | — |
 
 ## Kabul kontrolü
 

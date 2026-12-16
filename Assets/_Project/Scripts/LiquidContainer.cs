@@ -40,11 +40,6 @@ public class LiquidContainer : MonoBehaviour
         chemical = newChemical;
         currentAmount += amount;
 
-        Debug.Log(
-            newChemical.chemicalName +
-            " eklendi. Güncel miktar: " + currentAmount
-        );
-
         return true;
     }
 

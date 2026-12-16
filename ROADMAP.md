@@ -2,7 +2,7 @@
 
 **Hedef** — Lise öğrencisi sanal laboratuvarda üç rehberli kimya deneyinden birini seçer, bir nesneyi kavrayıp hedefe bırakır, gözlemi denklemle ilişkilendirir ve deneyi yardımsız tekrarlayabilir.
 
-**Durum · 14 Aralık 2026** — Ana menü, deney seçimi ve ortak laboratuvar bağlandı. EXP001'in ilk oynanabilir sürümü hazır. 16 Aralık cihaz testi bekliyor. [Test ve kanıt çizelgesi](TESTLER.md).
+**Durum · 16 Aralık 2026** — EXP001'de dolap, boş beher, su dolumu ve sanal maşa kullanılabiliyor. İki tam tur Unity'de sınandı. Fiziksel Quest 3 testi bekliyor. [Test ve kanıt çizelgesi](TESTLER.md).
 
 ## Teslim kararları
 
@@ -29,6 +29,7 @@
 - [x] 14 Aralık'ta menüler, yeni masa ve EXP001 içeren 1.1 (2) APK üretildi. Paket, imza, hizalama ve üç sahnenin sırası doğrulandı.
 - [x] 14 Aralık'ta laboratuvara geçişteki geçersiz el pozları giderildi. Menüdeki konum kilidi, iki tur ve editörde çıkış tekrar sınandı.
 - [x] Düzeltilen sürüm 1.2 (3) olarak derlendi. `Quest-Kur.cmd --check` APK ve ADB yolunu doğruladı. USB ile kurulum fiziksel cihaz bekliyor.
+- [x] 16 Aralık'ta EXP001 için `SodiumStation` hazırlık aşamalarını, `SodiumReaction` ses ve efektleri üstlendi. 1.3 (4) APK üretildi. İmza, paket hizalaması ve kurulum aracı kontrol edildi.
 - [ ] 16 Aralık öncesinde [Quest kurulum kılavuzundaki](QUEST-KURULUM.md) hesap, yetki, sürücü ve kablo kontrollerini tamamla.
 - [ ] 16 Aralık'ta Quest 3 üzerinde menüleri, panelin okunabilirliğini, el ve kontrolcü takibini, tam deneyi ve çıkışı doğrula. Unity'nin Android için verdiği çift giriş sistemi uyarısını değerlendir.
 - [ ] Yeni çalışmalar için `Assets/_Project` altında kal. Satın alınmış paketlere yeni davranışları prefab varyantıyla ekle. Mevcut dosyaları topluca taşıma. MVP boyunca yeni ücretli içerik ve gereksiz paket yükseltmesi yok.
@@ -40,7 +41,7 @@
 | Parça | Uygulama kararı | Doğrulama |
 |---|---|---|
 | Laboratuvar | Mevcut `Laboratory Scene` temel alınır. Bir masa ve sabit başlangıç noktası. Aktif Meta kamera düzenini kullan, devre dışı XR Origin'i açma. | İlk APK laboratuvara doğrudan girer. Gözlükte tek görüntü ve erişilebilir masa. |
-| Kontrol | Sanal nesneyi doğrudan kavra. Kontrolcüyle yakın tutuş öncelikli, mevcut el takibi korunur. İlk cihaz denemesinde daha güvenilir olanı seç. | Kullanıcı maşa, joystick veya oda içinde yürüyüş olmadan tamamlar. İkinci giriş yöntemi teslim koşulu değildir. |
+| Kontrol | Sanal beheri ve maşayı doğrudan kavra. Kontrolcüyle yakın tutuş öncelikli, mevcut el takibi korunur. İlk cihaz denemesinde daha güvenilir olanı seç. | Kullanıcı yer değiştirmeden tamamlar. İkinci giriş yöntemi teslim koşulu değildir. |
 | Veri | Mevcut `ExperimentData` içine teori, iki `ChemicalData` referansı, adımlar, hedef, görsel etki, denklem ve sonuç ekle. Kimyasal adı, formülü, açıklaması ve uyarısını kartlarda mevcut kaynaktan oku. | Kimlikler benzersiz. Eksik içeriği olan senaryo seçimde görünmez. |
 | Seçim | İlk hazır deney açılır. İkinci bir hazır deney eklenince oklarla kartlar arasında geçilir. | Yalnızca seçilen deneyin kartı görünür. |
 | Akış | `ExperimentManager` adımları yönetir. Tanıtım → hazır → kavrandı → hedefe bırakıldı → gözlem → sonuç. Bir adımı yalnızca beklenen olay ilerletir. | Test amaçlı “Tamamla” düğmesine ihtiyaç kalmaz. Yanlış nesne ve tekrar temas sonucu tetiklemez. |
@@ -56,7 +57,7 @@ Her deneyde **kısa teori, adım adım yönerge, kimyasal kartları, güvenlik u
 
 | Sıra | Sanal senaryo | Temsil edilecek gözlem ve kazanım | Denklem ve içerik kaynağı |
 |---|---|---|---|
-| EXP001 · kesin | Sodyum ve su | Gaz çıkışı, hareket ve ısı açığa çıkması simgesi. Gözlenen kabarcıkları gaz oluşumuyla ilişkilendir. | 2Na + 2H₂O → 2NaOH + H₂ · [Chemguide](https://www.chemguide.co.uk/inorganic/period3/elementsreact.html) |
+| EXP001 · kesin | Sodyum ve su | Kabarcıkları hidrojenle, küreselleşmeyi ısı çıkışıyla ilişkilendir. Olası tutuşma ayrı bir canlandırmadır. | 2Na + 2H₂O → 2NaOH + H₂ · [Chemguide](https://www.chemguide.co.uk/inorganic/group1/reacth2o.html) |
 | EXP002 · öneri | Magnezyum ve hidroklorik asit | Aynı gaz efekti, farklı başlangıç maddeleri ve ürünler. Denklemden ortak gazı bul. | Mg + 2HCl → MgCl₂ + H₂ · [Royal Society of Chemistry](https://edu.rsc.org/experiments/the-rate-of-reaction-of-magnesium-with-hydrochloric-acid/1916.article) |
 | EXP003 · öneri | Magnezyum ve bakır(II) sülfat | Metal yüzeyinde bakır görünümü ve çözeltide renk değişimi. Yer değiştirme ile gaz çıkışını ayırt et. | Mg + CuSO₄ → MgSO₄ + Cu · [Royal Society of Chemistry](https://edu.rsc.org/download?ac=546504) |
 

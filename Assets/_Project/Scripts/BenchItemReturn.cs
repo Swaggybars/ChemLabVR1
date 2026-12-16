@@ -14,7 +14,7 @@ public sealed class BenchItemReturn : MonoBehaviour
     private bool initiallyKinematic;
     private float outsideTime;
 
-    public bool IsHeld => grab.GrabPoints.Count > 0;
+    public bool IsHeld => grab && grab.GrabPoints.Count > 0;
     public event System.Action Returned;
 
     private void Awake()
@@ -48,6 +48,12 @@ public sealed class BenchItemReturn : MonoBehaviour
 
     public void ReturnHome()
     {
+        MoveTo(startPosition, startRotation);
+        if (!IsHeld) Returned?.Invoke();
+    }
+
+    public void MoveTo(Vector3 position, Quaternion rotation)
+    {
         if (IsHeld) return;
         outsideTime = 0;
         if (!body.isKinematic)
@@ -59,10 +65,9 @@ public sealed class BenchItemReturn : MonoBehaviour
         var interpolation = body.interpolation;
         body.interpolation = RigidbodyInterpolation.None;
         body.isKinematic = initiallyKinematic;
-        body.position = startPosition;
-        body.rotation = startRotation;
-        transform.SetPositionAndRotation(startPosition, startRotation);
+        body.position = position;
+        body.rotation = rotation;
+        transform.SetPositionAndRotation(position, rotation);
         body.interpolation = interpolation;
-        Returned?.Invoke();
     }
 }

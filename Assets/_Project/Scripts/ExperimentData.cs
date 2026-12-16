@@ -23,7 +23,7 @@ public class ExperimentData : ScriptableObject
     [Header("Simulation")]
     public ChemicalData reagent;
     public ChemicalData targetChemical;
-    public enum ReactionEffect { None, Bubbles }
+    public enum ReactionEffect { None, Bubbles, SodiumWater }
     public ReactionEffect effect;
     [TextArea] public string grabInstruction;
     [TextArea] public string releaseInstruction;
@@ -31,6 +31,7 @@ public class ExperimentData : ScriptableObject
 
     [Header("Results")]
     public string equation;
+    [TextArea] public string energyNote;
     [TextArea] public string observation;
     [TextArea] public string explanation;
 

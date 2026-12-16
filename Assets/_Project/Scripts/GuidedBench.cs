@@ -21,11 +21,14 @@ public sealed class GuidedBench : MonoBehaviour
     private bool releasePending;
     private ChemicalData releasedInto;
     private float elapsed;
+    private SodiumStation station;
+    private TMP_Text resetLabel;
+    private bool replaying;
 
     private void Start()
     {
         manager = GetComponent<ExperimentManager>();
-        equipment = GetComponentsInChildren<BenchItemReturn>(true);
+        equipment = GetComponentsInChildren<BenchItemReturn>();
         grab = token.GetComponent<Grabbable>();
         if (!Data || !Data.IsReady)
         {
@@ -35,9 +38,15 @@ public sealed class GuidedBench : MonoBehaviour
             return;
         }
         grab.WhenPointerEventRaised += HandleGrab;
+        if (Data.effect == ExperimentData.ReactionEffect.SodiumWater)
+        {
+            station = GetComponent<SodiumStation>();
+            station.Initialize(this,manager);
+        }
+        resetLabel = reset.GetComponentInChildren<TMP_Text>(true);
         manager.Changed += Refresh;
         action.onClick.AddListener(Advance);
-        reset.onClick.AddListener(ResetBench);
+        reset.onClick.AddListener(ResetOrReplay);
         menu.onClick.AddListener(() => UnityEngine.SceneManagement.SceneManager.LoadScene("ScenarioSelection"));
         ResetBench();
     }
@@ -61,7 +70,8 @@ public sealed class GuidedBench : MonoBehaviour
             Vector3 delta = token.transform.position - marker.position;
             bool inside = !beaker.IsEmpty && Vector3.Dot(beaker.transform.up, Vector3.up) > .8f &&
                 Mathf.Abs(delta.y) < .135f && delta.x * delta.x + delta.z * delta.z < .009f;
-            releasedInto = inside ? beaker.Chemical : null;
+            if (station) station.RememberTip();
+            releasedInto = (station ? station.InTarget : inside) ? beaker.Chemical : null;
             releasePending = manager.CurrentStep == Step.Release;
         }
         else if (evt.Type == PointerEventType.Cancel && !token.IsHeld)
@@ -74,6 +84,7 @@ public sealed class GuidedBench : MonoBehaviour
     private void Update()
     {
         if (!Data || !Data.IsReady) return;
+        if (station) station.Tick();
         bool held = false;
         foreach (var item in equipment) held |= item.IsHeld;
         reset.interactable = !held;
@@ -83,18 +94,30 @@ public sealed class GuidedBench : MonoBehaviour
         if (releasePending && !token.IsHeld)
         {
             releasePending = false;
-            if (manager.TryRelease(Data.reagent, releasedInto))
-            {
+            bool accepted = manager.TryRelease(Data.reagent, releasedInto);
+            if (station) station.Release(accepted);
+            else if (accepted)
                 token.gameObject.SetActive(false);
-            }
-            else
-            {
-                caption.text = "Hedefin dışında kaldı. Simgeyi yeniden kavra.";
-            }
+            if (!accepted) caption.text = station ? "Hedef dışı. Maşa dolaba döndü." : "Hedefin dışında kaldı.";
         }
 
+        if (replaying)
+        {
+            if (!station.reaction.Playing) { replaying = false; Refresh(); }
+            return;
+        }
         if (manager.CurrentStep != Step.Observe) return;
         elapsed += Time.deltaTime;
+        if (station)
+        {
+            action.interactable = !station.reaction.Playing;
+            if (elapsed > 2.7f && caption.text != "5 / 5    ISI ÇIKIŞI")
+            {
+                caption.text = "5 / 5    ISI ÇIKIŞI";
+                copy.text = Data.energyNote;
+            }
+            return;
+        }
         action.interactable = elapsed >= 2f;
         if (Data.effect != ExperimentData.ReactionEffect.Bubbles) return;
         for (int i = 0; i < bubbles.Length; i++)
@@ -110,18 +133,38 @@ public sealed class GuidedBench : MonoBehaviour
 
     private void Advance()
     {
+        if (station && manager.CurrentStep == Step.Introduction)
+        {
+            if (station.Current == SodiumStation.Phase.Closed) station.Begin();
+            else station.Fill();
+            return;
+        }
+        if (station && station.reaction.Playing) return;
         if (manager.CurrentStep == Step.Introduction) manager.StartExperiment();
         else if (manager.CurrentStep == Step.Observe && elapsed >= 2f) manager.CompleteExperiment();
         else if (manager.CurrentStep == Step.Results) ResetBench();
+    }
+
+    private void ResetOrReplay()
+    {
+        if (!station || manager.CurrentStep != Step.Results) { ResetBench(); return; }
+        replaying = true;
+        caption.text = "OLASI TUTUŞMA   /   YENİDEN CANLANDIRMA";
+        copy.text = "Hidrojen tutuşabilir. Sarı ışık, ısınan sodyumun yaydığı ışıktır. Bu etki her tepkimede görülmez.";
+        action.gameObject.SetActive(false);
+        reset.gameObject.SetActive(false);
+        station.reaction.Play(true);
     }
 
     private void ResetBench()
     {
         foreach (var item in equipment) if (item.IsHeld) return;
         releasePending = false;
+        replaying = false;
         token.gameObject.SetActive(true);
         foreach (var item in equipment) item.ReturnHome();
-        if (beaker.Chemical != Data.targetChemical || beaker.IsEmpty)
+        if (station) station.ResetStation();
+        else if (beaker.Chemical != Data.targetChemical || beaker.IsEmpty)
         {
             beaker.ClearContainer();
             beaker.AddChemical(Data.targetChemical, beaker.Capacity * .5f);
@@ -133,10 +176,11 @@ public sealed class GuidedBench : MonoBehaviour
     private void Refresh()
     {
         var step = manager.CurrentStep;
-        marker.gameObject.SetActive(step == Step.Release || step == Step.Observe);
+        marker.gameObject.SetActive(step == Step.Release || (!station && step == Step.Observe));
         foreach (var bubble in bubbles) bubble.gameObject.SetActive(false);
         action.gameObject.SetActive(step != Step.Grab && step != Step.Release);
-        reset.gameObject.SetActive(step != Step.Introduction && step != Step.Results);
+        reset.gameObject.SetActive(step != Step.Introduction && (station || step != Step.Results));
+        resetLabel.text = station && step == Step.Results ? "Tutuşmayı izle" : "Sıfırla";
         heading.text = Data.experimentName;
         action.interactable = true;
         switch (step)
@@ -144,19 +188,19 @@ public sealed class GuidedBench : MonoBehaviour
             case Step.Introduction:
                 copy.text = Data.theory + "\n<color=#FFDA95>" + Data.safetyWarning + "</color>";
                 caption.text = $"{Data.reagent.chemicalName} ({Data.reagent.chemicalFormula})    +    {Data.targetChemical.chemicalName} ({Data.targetChemical.chemicalFormula})";
-                actionLabel.text = "Deneyi başlat";
+                actionLabel.text = station ? "Dolabı aç" : "Deneyi başlat";
                 break;
             case Step.Grab:
-                caption.text = "1 / 3     KAVRAMA";
+                caption.text = station ? "3 / 5    SANAL MAŞA" : "1 / 3     KAVRAMA";
                 copy.text = Data.grabInstruction + "\n" + Data.reagent.description;
                 break;
             case Step.Release:
-                caption.text = "2 / 3     HEDEF";
+                caption.text = station ? "4 / 5    HEDEF" : "2 / 3     HEDEF";
                 copy.text = Data.releaseInstruction + "\n" + Data.targetChemical.description;
                 break;
             case Step.Observe:
                 elapsed = 0;
-                caption.text = "3 / 3     GÖZLEM";
+                caption.text = station ? "5 / 5    GÖZLEM" : "3 / 3     GÖZLEM";
                 copy.text = Data.observeInstruction;
                 actionLabel.text = "Sonucu gör";
                 action.interactable = false;
@@ -164,6 +208,7 @@ public sealed class GuidedBench : MonoBehaviour
             case Step.Results:
                 caption.text = Data.equation;
                 copy.text = Data.observation + "\n" + Data.explanation;
+                if (station) copy.text += "\n" + Data.energyNote;
                 actionLabel.text = "Tekrar dene";
                 break;
         }

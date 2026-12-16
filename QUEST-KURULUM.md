@@ -54,8 +54,10 @@ $apk = 'D:\UnityHub\Projects\ChemLabVR1\Builds\Quest\ChemLabVR.apk'
 2. **Library → Unknown Sources** bölümünde veya kütüphane filtresinde **ChemLabVR1** adını ara. [Meta'nın cihazda açma adımları](https://developers.meta.com/vr/documentation/unity/ts-mqdh-deploy-build/)
 3. Ana menüde başını sağa sola çevir. Düğmeyi başınla işaretleyip 1,5 saniye bekle veya kontrolcü tetiğine bas. Menü kamerasının konumu sabittir.
 4. **Deneyleri keşfet → Sodyum ve Su → Laboratuvara gir** yolunu izle. İki el veya kontrolcünün takibini ve masa yüksekliğini kontrol et.
-5. Sanal deneyde Na simgesini al, önce hedef dışında bırak, sonra turkuaz hedefi dene. Kabarcıkları, sonucu ve tekrar denemeyi kontrol et.
-6. Deney seçimine ve ana menüye dön. **Çıkış** ile uygulamadan ayrıl. Ardından yeniden aç. Bulguları [TESTLER.md](TESTLER.md) dosyasına kaydet.
+5. **Dolabı aç** düğmesini seç. Sağdaki boş beheri sol taraftaki ışıklı tabana dik bırak. **Su doldur** düğmesini seç. Akış durduğunda su seviyesi yarıda olmalı.
+6. Turkuaz saplı sanal maşayı önce hedef dışında bırak. Dolaba döndüğünü kontrol et. Yeniden kavra. Maşanın ucundaki küçük gümüş model hedefe geldiğinde halka yeşile döner. Tutuşu bırak ve su yüzeyini izle.
+7. **Sonucu gör** düğmesini seç. **Tutuşmayı izle** olası bir sonucu ayrıca canlandırır. Ses düzeyini, iki gözde kıvılcımların görünürlüğünü ve sonuç metnini kontrol et. **Tekrar dene** ile dolap kapanmalı ve beher boşalmalı.
+8. Deney seçimine ve ana menüye dön. **Çıkış** ile uygulamadan ayrıl. Ardından yeniden aç. Bulguları [TESTLER.md](TESTLER.md) dosyasına kaydet.
 
 ## 5. Sorun giderme
 
