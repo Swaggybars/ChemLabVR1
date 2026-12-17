@@ -1675,7 +1675,7 @@ GameObject:
   - component: {fileID: 889760722}
   - component: {fileID: 889760721}
   m_Layer: 5
-  m_Name: "Ba\u015F\u0131nla i\u015Faretle ve 1,5 saniye bekle veya teti\u011Fe bas."
+  m_Name: Controller hint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1720,7 +1720,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Ba\u015F\u0131nla i\u015Faretle ve 1,5 saniye bekle veya teti\u011Fe bas."
+  m_text: "Kontrolcüyle işaretle ve işaret parmağınla tetiğe bas."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2f9e20386c3f62a43bb9762d60c93082, type: 2}
   m_sharedMaterial: {fileID: -8332223564370872840, guid: 2f9e20386c3f62a43bb9762d60c93082, type: 2}

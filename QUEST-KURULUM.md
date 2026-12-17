@@ -52,7 +52,7 @@ $apk = 'D:\UnityHub\Projects\ChemLabVR1\Builds\Quest\ChemLabVR.apk'
 
 1. Kurulumdan sonra kabloyu çıkar. Sağ kontrolcüde Meta düğmesiyle sistem menüsünü aç.
 2. **Library → Unknown Sources** bölümünde veya kütüphane filtresinde **ChemLabVR1** adını ara. [Meta'nın cihazda açma adımları](https://developers.meta.com/vr/documentation/unity/ts-mqdh-deploy-build/)
-3. Ana menüde başını sağa sola çevir. Düğmeyi başınla işaretleyip 1,5 saniye bekle veya kontrolcü tetiğine bas. Menü kamerasının konumu sabittir.
+3. Yeni kontrolcü sürümünde sağ veya sol kontrolcüyü panele doğrult. İşaretçi sarıya dönünce aynı kontrolcünün işaret parmağı tetiğine bas. Her sahne açıldığında ileri bak. Panel bir kez hizalanır ve başını çevirdiğinde yerinde kalır. 1.3 (4) APK'sında eski başla işaretleme yöntemi geçerlidir.
 4. **Deneyleri keşfet → Sodyum ve Su → Laboratuvara gir** yolunu izle. İki el veya kontrolcünün takibini ve masa yüksekliğini kontrol et.
 5. **Dolabı aç** düğmesini seç. Sağdaki boş beheri sol taraftaki ışıklı tabana dik bırak. **Su doldur** düğmesini seç. Akış durduğunda su seviyesi yarıda olmalı.
 6. Turkuaz saplı sanal maşayı önce hedef dışında bırak. Dolaba döndüğünü kontrol et. Yeniden kavra. Maşanın ucundaki küçük gümüş model hedefe geldiğinde halka yeşile döner. Tutuşu bırak ve su yüzeyini izle.

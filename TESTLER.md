@@ -116,6 +116,14 @@ Kaynak tabanı `414c444` ve yerel değişiklikler. Masa önündeki kamera başla
 | 1.3 (4) · 812B3518 | Bekliyor | — | — | — | — |
 | 1.2 (3) · F15E1480 | Yedek | — | — | — | — |
 
+## 17 Aralık 2026 · Kontrolcü ve yön hizalama
+
+Kullanıcı önceki sürümde Air Link ile donma sorununun düzeldiğini bildirdi. Yeni kontroller Unity kaynak kodunda. 1.3 (4) APK'sı değişmedi.
+
+İzole Unity testinde ana menü ve seçim sahneleri −105°, 36° ve 153° başlangıç yönlerinde 1,65 m ileride hizalandı. İki sanal Input System kontrolcüsüyle ayrı ayrı tetikleme, basılı tutma ve hedef dışına basma sınandı. Laboratuvarı temsil eden test düzeneğinde yatay konum ve yön düzeldi, göz yüksekliği korundu. Bu testte gerçek Meta takibi kullanılmadı.
+
+Air Link kontrolünde düğmeye yalnızca bakarak bekle. Ekran değişmemeli. Soldan ve sağdan ayrı ayrı seçim yap. Geçişte tetiği bırakmadan bekle ve ikinci bir işlem olmadığını doğrula. Laboratuvarda masanın karşıda, rehberin görünür ve dolabın erişilebilir olduğunu kontrol et.
+
 ## Kabul kontrolü
 
 Her aday sürümde simülatör ve gerçek cihaz için ayrı satır aç. Bir testin geçmediği noktada hata ve tekrar adımlarını yaz. Temel cihaz testinden geçen ama deney içermeyen APK, senaryo doğrulaması sayılmaz.

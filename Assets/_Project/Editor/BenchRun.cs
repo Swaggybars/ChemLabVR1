@@ -80,18 +80,23 @@ public static class BenchRun
         Scene("MainMenu");
         var ui = Object.FindAnyObjectByType<GazeMenu>();
         var face = ui.GetComponent<Canvas>().worldCamera.transform;
-        var driver = face.GetComponent<UnityEngine.SpatialTracking.TrackedPoseDriver>();
-        driver.enabled = false;
         var launch = GameObject.Find("Deneyleri keşfet").GetComponentInParent<Button>().transform;
-        float deadline = Time.realtimeSinceStartup + 6f;
-        while (launch && face && Time.realtimeSinceStartup < deadline)
-        {
-            face.LookAt(launch);
-            yield return null;
-        }
+        var hand = face.position + new Vector3(.21f,-.23f,.28f);
+        var ray = new Ray(hand, launch.position-hand);
+        ui.TestPointer(ray,true,1);
+        ui.TestPointer(ray,true,0);
+        ui.TestPointer(new Ray(hand, Vector3.down),true,1);
+        yield return null;
+        Scene("MainMenu");
+        ui.TestPointer(ray,true,0);
+        ui.TestPointer(ray,true,1);
         yield return new WaitForSeconds(.35f);
         Scene("ScenarioSelection");
-        GameObject.Find("Ana menü").GetComponent<Button>().onClick.Invoke();
+        ui = Object.FindAnyObjectByType<GazeMenu>();
+        hand = ui.GetComponent<Canvas>().worldCamera.transform.position + new Vector3(-.21f,-.23f,.28f);
+        ray = new Ray(hand, GameObject.Find("Ana menü").transform.position-hand);
+        ui.TestPointer(ray,false,0);
+        ui.TestPointer(ray,false,1);
         yield return new WaitForSeconds(.35f);
         Scene("MainMenu");
         GameObject.Find("Deneyleri keşfet").GetComponent<Button>().onClick.Invoke();
