@@ -52,6 +52,13 @@ public sealed class BenchItemReturn : MonoBehaviour
         if (!IsHeld) Returned?.Invoke();
     }
 
+    public void SetHome(Vector3 position, Quaternion rotation)
+    {
+        startPosition = position;
+        startRotation = rotation;
+        MoveTo(position, rotation);
+    }
+
     public void MoveTo(Vector3 position, Quaternion rotation)
     {
         if (IsHeld) return;

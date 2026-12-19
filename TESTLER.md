@@ -124,6 +124,19 @@ Kullanıcı önceki sürümde Air Link ile donma sorununun düzeldiğini bildird
 
 Air Link kontrolünde düğmeye yalnızca bakarak bekle. Ekran değişmemeli. Soldan ve sağdan ayrı ayrı seçim yap. Geçişte tetiği bırakmadan bekle ve ikinci bir işlem olmadığını doğrula. Laboratuvarda masanın karşıda, rehberin görünür ve dolabın erişilebilir olduğunu kontrol et.
 
+## 19 Aralık 2026 · Ortak dolap ve rehber
+
+Unity 6000.6.0f1 ile `ExperimentFlowCheck` ve `BenchRun.Run` çalıştı. Grafik olmadan ilk çalıştırma OpenXR eklentisi kapanırken çöktü. Grafik açık, XR başlatması yalnızca toplu testte devre dışı ve giriş olayları yazılımla üretilmiş durumda iki tur geçti. Son günlük `Library/CommonBench4.log` içinde `LAB E2E RESULT 0` görüldü. İsteğe bağlı `-benchShots` parametresi ekran görüntülerini Library altına yazar. Bu test gerçek kontrolcü ve gözlük doğrulamasını kapsamaz.
+
+| Kontrol | Sonuç |
+|---|---|
+| Gözlük, önlük, eldiven | İki kez aynı seçimi yapmak eksik ekipmanın yerini almadı. Üç seçim tamamlanınca Devam açıldı. |
+| Tahmin ve değerlendirme | Bir tur yanlış, diğer tur doğru seçimler denendi. Yanlış tahmin uygulamayı engellemedi. İki yanıtın açıklaması ve sonuç ekranı kontrol edildi. |
+| Ortak dolap | Üç raf gezildi. Erlen yanlış seçimde geri döndü. Taban dışındaki beher rafa döndü. Yerleştirilen beher raf değiştirirken istasyonda kaldı. |
+| Sonuç ve sıfırlama | İki turda birer tepkime gerçekleşti. Tutuşma canlandırması sayacı değiştirmedi. Üçüncü turda hazırlık sırasında sıfırlama dolabı kapattı, ilk rafı açılışa hazırladı ve önceki seçimleri temizledi. |
+
+**Air Link denemesi** — MainMenu üzerinden laboratuvara gir. Üç ekipmanı seç ve tahmin yap. İlk raftan önce erleni, ardından beheri dene. Doldur düğmesinden sonra Diğer raf ile ikinci rafa geç ve maşayı kavra. Değerlendirme, geri bildirim ve yeniden başlatmayı kontrol et. Bu sürüm için APK üretilmedi.
+
 ## Kabul kontrolü
 
 Her aday sürümde simülatör ve gerçek cihaz için ayrı satır aç. Bir testin geçmediği noktada hata ve tekrar adımlarını yaz. Temel cihaz testinden geçen ama deney içermeyen APK, senaryo doğrulaması sayılmaz.

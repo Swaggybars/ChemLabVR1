@@ -13,7 +13,14 @@ public static class BenchRun
     public static void Run()
     {
         if (!Application.isBatchMode) throw new InvalidOperationException("Run this check in Unity batch mode.");
+        ExperimentFlowCheck.Run();
         EditorSceneManager.OpenScene("Assets/_Project/Scenes/MainMenu.unity");
+        // This batch run injects synthetic controller and grab events without an XR runtime.
+        var xr = UnityEngine.XR.Management.XRGeneralSettings.Instance;
+        if (xr) {
+            SessionState.SetBool("BenchXR", xr.InitManagerOnStart);
+            xr.InitManagerOnStart = false;
+        }
         SessionState.SetBool("BenchRun", true);
         EditorApplication.EnterPlaymode();
     }
@@ -26,7 +33,11 @@ public static class BenchRun
         {
             int result = SessionState.GetInt("BenchExit",-1);
             if (state == PlayModeStateChange.EnteredEditMode && result >= 0)
+            {
+                var xr = UnityEngine.XR.Management.XRGeneralSettings.Instance;
+                if (xr) xr.InitManagerOnStart = SessionState.GetBool("BenchXR", true);
                 EditorApplication.delayCall += () => EditorApplication.Exit(result);
+            }
         };
     }
 
@@ -45,7 +56,8 @@ public static class BenchRun
         int result = 0;
         void CheckTracking(string message, string stack, LogType type)
         {
-            if (message.Contains("HandAnchor") && message.Contains("NaN"))
+            if (type == LogType.Exception || type == LogType.Assert || type == LogType.Error ||
+                (message.Contains("HandAnchor") && message.Contains("NaN")))
                 result = 1;
         }
         Application.logMessageReceived += CheckTracking;
@@ -106,18 +118,27 @@ public static class BenchRun
         pick.enter.onClick.Invoke();
         yield return new WaitForSeconds(.55f);
         Scene("Laboratory Scene");
-        if (OVRManager.instance == null || OVRManager.instance.LateControllerUpdate)
+        if (Object.FindAnyObjectByType<OVRManager>() is not {LateControllerUpdate: false})
             throw new Exception("Laboratory requires regular controller tracking without a late pose write.");
         var lab=Object.FindAnyObjectByType<GuidedBench>();
         var manager=lab.GetComponent<ExperimentManager>();
         int reactions=0;
         manager.ReactionRequested+=_=>reactions++;
+        var effect = lab.GetComponentInChildren<SodiumReaction>(true);
+        var panel = lab.GetComponentInChildren<GazeMenu>(true);
+        void SelectOption(int index)
+        {
+            var hand = panel.transform.position - panel.transform.forward * .8f;
+            var ray = new Ray(hand, lab.Choices[index].transform.position-hand);
+            panel.TestPointer(ray,true,0);
+            panel.TestPointer(ray,true,1);
+        }
         var items = Object.FindObjectsByType<BenchItemReturn>();
         var bench=Drop(items);
         while(bench.MoveNext())yield return bench.Current;
         Debug.Log("DROP PASS");
         var token=lab.token;
-        var station=lab.GetComponent<SodiumStation>();
+        var station=lab.GetComponent<ExperimentStation>();
         var vessel=lab.beaker.GetComponent<Grabbable>();
         var shelf=vessel.transform.position;
         void Vessel(PointerEventType type, Vector3 point) =>
@@ -149,12 +170,58 @@ public static class BenchRun
             CheckGrab(vessel,false);
             CheckGrab(g,false);
             if (!lab.beaker.IsEmpty || station.liquid.gameObject.activeSelf ||
-                station.Current != SodiumStation.Phase.Closed) throw new Exception("Empty start");
+                station.Current != ExperimentStation.Phase.Closed) throw new Exception("Empty start");
+            lab.action.onClick.Invoke();
+            manager.ContinueGuide();
+            if (manager.CurrentStep != ExperimentManager.Step.Safety || lab.action.interactable || lab.action.gameObject.activeSelf)
+                throw new Exception("Safety bypass");
+            SelectOption(0);
+            SelectOption(0);
+            if (manager.Worn != 1) throw new Exception("PPE pointer");
+            yield return null;
+            Shot("Safety",lab);
+            lab.Choices[2].onClick.Invoke();
+            if (manager.Protected) throw new Exception("Duplicate PPE");
+            lab.Choices[1].onClick.Invoke();
+            if (!lab.action.interactable || !lab.action.gameObject.activeSelf) throw new Exception("PPE gate");
+            yield return null;
+            lab.action.onClick.Invoke();
+            if(manager.CurrentStep != ExperimentManager.Step.Prediction) throw new Exception("Prediction");
+            yield return null;
+            Shot("Prediction",lab);
+            SelectOption(turn==1 ? 0 : 1);
+            if(manager.CurrentStep != ExperimentManager.Step.Materials || manager.PredictedCorrectly != (turn==2))
+                throw new Exception("Materials");
+            yield return null;
+            Shot("Kit",lab);
             lab.action.onClick.Invoke();
             yield return new WaitForSeconds(1.1f);
-            if (station.Current != SodiumStation.Phase.Place) throw new Exception("Open cabinet");
+            if (station.Current != ExperimentStation.Phase.Place) throw new Exception("Open cabinet");
             CheckGrab(vessel,true);
+            Shot("ShelfA",lab,true);
+            var wrong = station.cabinet.stock[1].body;
+            var other = wrong.GetComponent<Grabbable>();
+            var home = wrong.transform.position;
+            void MoveOther(PointerEventType type, Vector3 at) =>
+                other.ProcessPointerEvent(new PointerEvent(617,type,new Pose(at,Quaternion.identity)));
+            MoveOther(PointerEventType.Hover,home);
+            MoveOther(PointerEventType.Select,home);
+            MoveOther(PointerEventType.Move,station.dock.position);
+            yield return new WaitForFixedUpdate();
+            if (!station.cabinet.Holding || !lab.copy.text.Contains("ERLEN")) throw new Exception("Wrong material");
+            MoveOther(PointerEventType.Unselect,station.dock.position);
+            MoveOther(PointerEventType.Unhover,station.dock.position);
+            yield return new WaitForSeconds(.2f);
+            if (station.Current!=ExperimentStation.Phase.Place || Vector3.Distance(home,wrong.transform.position)>.01f)
+                throw new Exception("Wrong material return");
+            Debug.Log("RETURN PASS");
+            yield return null;
             CheckGrab(g,false);
+            lab.action.onClick.Invoke();
+            CheckGrab(g,false);
+            lab.action.onClick.Invoke();
+            lab.action.onClick.Invoke();
+            if(station.cabinet.Shelf!=0 || !vessel.gameObject.activeSelf) throw new Exception("Shelves");
             Debug.Log("CABINET PASS");
             yield return null;
             if(turn==1)
@@ -167,7 +234,7 @@ public static class BenchRun
                 Vessel(PointerEventType.Unselect,miss);
                 Vessel(PointerEventType.Unhover,miss);
                 yield return new WaitForSeconds(.22f);
-                if(station.Current!=SodiumStation.Phase.Place || Vector3.Distance(vessel.transform.position,shelf)>.01f)
+                if(station.Current!=ExperimentStation.Phase.Place || Vector3.Distance(vessel.transform.position,shelf)>.01f)
                     throw new Exception("Beaker outside dock");
                 Debug.Log("MISSED DOCK PASS");
             }
@@ -179,7 +246,7 @@ public static class BenchRun
             Vessel(PointerEventType.Unselect,pad);
             Vessel(PointerEventType.Unhover,pad);
             yield return new WaitForSeconds(.2f);
-            if(station.Current!=SodiumStation.Phase.Docked ||
+            if(station.Current!=ExperimentStation.Phase.Docked ||
                Vector3.Distance(vessel.transform.position,station.dock.position)>.01f)
                 throw new Exception("Dock "+station.Current+" "+vessel.transform.position+" dock "+station.dock.position);
             lab.action.onClick.Invoke();
@@ -188,10 +255,14 @@ public static class BenchRun
                 lab.beaker.CurrentAmount>=lab.beaker.Capacity*.5f) throw new Exception("Fill animation");
             Debug.Log("FILL PASS");
             yield return new WaitForSeconds(2);
-            if (station.Current!=SodiumStation.Phase.Ready || !Mathf.Approximately(lab.beaker.CurrentAmount,lab.beaker.Capacity*.5f))
+            if (station.Current!=ExperimentStation.Phase.Ready || !Mathf.Approximately(lab.beaker.CurrentAmount,lab.beaker.Capacity*.5f))
                 throw new Exception("Fill level");
             CheckGrab(vessel,false);
+            lab.action.onClick.Invoke();
+            if (!g.gameObject.activeInHierarchy || !vessel.gameObject.activeInHierarchy) throw new Exception("Shelf 2");
             CheckGrab(g,true);
+            yield return null;
+            Shot("ShelfB",lab,true);
             Pick();
             Send(PointerEventType.Move,origin);
             yield return null;
@@ -210,9 +281,20 @@ public static class BenchRun
             yield return new WaitForSeconds(.35f);
             if(manager.CurrentStep!=ExperimentManager.Step.Observe || reactions!=turn || !lab.bubbles[0].gameObject.activeSelf)
                 throw new Exception("reaction "+manager.CurrentStep+" "+token.transform.position+" "+lab.marker.position);
-            if (!station.reaction.Playing || !station.reaction.bead.gameObject.activeSelf) throw new Exception("No bead");
+            if (!station.reaction.Playing || !effect.bead.gameObject.activeSelf) throw new Exception("No bead");
             Debug.Log("BUBBLES PASS");
             yield return new WaitForSeconds(SodiumReaction.Duration);
+            lab.action.onClick.Invoke();
+            if(manager.CurrentStep!=ExperimentManager.Step.Assessment)throw new Exception("question");
+            yield return null;
+            Shot("Question",lab);
+            SelectOption(turn==1 ? 2 : 0);
+            if(manager.CurrentStep!=ExperimentManager.Step.Feedback || manager.AnsweredCorrectly != (turn==2))
+                throw new Exception("feedback");
+            lab.copy.ForceMeshUpdate();
+            if(lab.copy.isTextOverflowing)throw new Exception("Feedback overflow");
+            yield return null;
+            Shot("Feedback"+turn,lab);
             lab.action.onClick.Invoke();
             if(manager.CurrentStep!=ExperimentManager.Step.Results)throw new Exception("result");
             lab.copy.ForceMeshUpdate();
@@ -223,20 +305,68 @@ public static class BenchRun
             {
                 lab.reset.onClick.Invoke();
                 yield return new WaitForSeconds(1.72f);
-                if (!station.reaction.Playing || reactions!=1 || !station.reaction.glow.enabled)
+                if (!station.reaction.Playing || reactions!=1 || !effect.glow.enabled)
                     throw new Exception("Ignition replay");
                 Debug.Log("FLASH PASS");
                 yield return new WaitForSeconds(4.5f);
             }
             lab.action.onClick.Invoke();
             yield return new WaitForSeconds(.35f);
-            if(manager.CurrentStep!=ExperimentManager.Step.Introduction || !token.gameObject.activeSelf || Vector3.Distance(token.transform.position,origin)>.01f)
+            if(manager.CurrentStep!=ExperimentManager.Step.Introduction || manager.Worn!=0 || manager.Answer!=-1 || manager.Prediction!=-1 || Vector3.Distance(token.transform.position,origin)>.01f)
                 throw new Exception("reset");
             Debug.Log("REACTION PASS "+turn);
         }
+        lab.action.onClick.Invoke();
+        for (int index=0; index<3; index++) SelectOption(index);
+        lab.action.onClick.Invoke();
+        SelectOption(1);
+        lab.action.onClick.Invoke();
+        yield return new WaitForSeconds(1);
+        if (station.Current!=ExperimentStation.Phase.Place) throw new Exception("Restart preparation");
+        lab.action.onClick.Invoke();
+        lab.reset.onClick.Invoke();
+        if (manager.CurrentStep!=ExperimentManager.Step.Introduction || station.cabinet.Shelf!=0 ||
+            station.Current!=ExperimentStation.Phase.Closed || manager.Prediction!=-1 || manager.Worn!=0)
+            throw new Exception("Mid-session reset");
+        Debug.Log("MID RESET PASS");
         lab.menu.onClick.Invoke();
         yield return new WaitForSeconds(.4f);
         Scene("ScenarioSelection");
+    }
+
+    static void Shot(string name, GuidedBench lab, bool shelf=false)
+    {
+        Canvas.ForceUpdateCanvases();
+        lab.copy.ForceMeshUpdate();
+        if (lab.copy.isTextOverflowing) throw new Exception("Text overflow: "+name);
+        if (!Array.Exists(Environment.GetCommandLineArgs(), s=>s=="-benchShots")) return;
+        var cam = new GameObject("Snapshot").AddComponent<Camera>();
+        cam.enabled = false;
+        cam.nearClipPlane=.02f;
+        cam.stereoTargetEye=StereoTargetEyeMask.None;
+        cam.transform.position = new Vector3(-1.68f,1.623f,6.04f);
+        cam.transform.LookAt(shelf ? new Vector3(-1.54f,1.13f,6.425f) : lab.heading.transform.parent.position);
+        cam.fieldOfView=shelf ? 68 : 44;
+        var rt=new RenderTexture(900,550,24);
+        var previous=RenderTexture.active;
+        var frame=new Texture2D(900,550,TextureFormat.RGB24,false);
+        try
+        {
+            cam.targetTexture=rt;
+            cam.Render();
+            RenderTexture.active=rt;
+            frame.ReadPixels(new Rect(0,0,900,550),0,0);
+            frame.Apply();
+            System.IO.File.WriteAllBytes("Library/Guide"+name+".png",frame.EncodeToPNG());
+        }
+        finally
+        {
+            RenderTexture.active=previous;
+            cam.targetTexture=null;
+            Object.Destroy(rt);
+            Object.Destroy(frame);
+            Object.Destroy(cam.gameObject);
+        }
     }
 
     static IEnumerator Drop(BenchItemReturn[] items)

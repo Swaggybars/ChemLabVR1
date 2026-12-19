@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // The timeline illustrates a surface reaction. It is not a quantitative kinetics model.
-public sealed class SodiumReaction : MonoBehaviour
+public sealed class SodiumReaction : ExperimentEffect
 {
     public Transform surface, bead, fragment;
     public Transform[] foam;
@@ -9,7 +9,10 @@ public sealed class SodiumReaction : MonoBehaviour
     public ParticleSystem spray, vapour;
     public Light glow;
     public AudioClip normal, ignition;
-    public bool Playing { get; private set; }
+    public override ExperimentData.ReactionEffect Kind => ExperimentData.ReactionEffect.SodiumWater;
+    public override string ReplayLabel => "Tutuşmayı izle";
+    public override string ReplayTitle => "OLASI TUTUŞMA   /   YENİDEN CANLANDIRMA";
+    public override string ReplayDescription => "Hidrojen tutuşabilir. Sarı ışık, ısınan sodyumun yaydığı ışıktır. Bu etki her tepkimede görülmez.";
     public const float Duration = 5.6f;
 
     private AudioSource speaker;
@@ -18,13 +21,13 @@ public sealed class SodiumReaction : MonoBehaviour
     private bool ignite, burst;
     private readonly System.Random random = new System.Random(311);
 
-    public void Initialize()
+    public override void Initialize()
     {
         speaker = GetComponent<AudioSource>();
         Stop();
     }
 
-    public void Stop()
+    public override void Stop()
     {
         Playing = false;
         speaker.Stop();
@@ -37,7 +40,7 @@ public sealed class SodiumReaction : MonoBehaviour
         glow.enabled = false;
     }
 
-    public void Play(bool showIgnition, Vector3? start = null)
+    public override void Play(bool showIgnition, Vector3? start = null)
     {
         Stop();
         spawn = start ?? surface.position + Vector3.up * .105f;

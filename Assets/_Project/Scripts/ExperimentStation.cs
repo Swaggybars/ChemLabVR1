@@ -1,15 +1,17 @@
 using Oculus.Interaction;
-using Oculus.Interaction.HandGrab;
 using UnityEngine;
 
 // Only the VR station handles equipment preparation. The data preview stays independent.
-public sealed class SodiumStation : MonoBehaviour
+public sealed class ExperimentStation : MonoBehaviour
 {
+    public EquipmentCabinet cabinet;
     public enum Phase { Closed, Opening, Place, Docked, Filling, Ready }
     public Phase Current { get; private set; }
     public Transform shutter, dock, spout, stream, liquid, tip;
     public GameObject padLight;
-    public SodiumReaction reaction;
+    public ExperimentEffect reaction { get; private set; }
+    public bool Playing => reaction && reaction.Playing;
+    public bool HasReplay => reaction && !string.IsNullOrEmpty(reaction.ReplayLabel);
     public AudioClip slideSound, fillSound, clickSound;
 
     private GuidedBench bench;
@@ -28,6 +30,10 @@ public sealed class SodiumStation : MonoBehaviour
     {
         bench = view;
         manager = flow;
+        cabinet.Initialize(shutter.parent, view, flow.CurrentExperiment);
+        // Keep the liquid, target and release point on the equipment selected by the recipe.
+        liquid.SetParent(bench.beaker.transform, false);
+        bench.marker.SetParent(bench.beaker.transform, false);
         vessel = bench.beaker.GetComponent<BenchItemReturn>();
         vessel.GetComponent<Grabbable>().WhenPointerEventRaised += VesselEvent;
         speaker = GetComponent<AudioSource>();
@@ -36,19 +42,19 @@ public sealed class SodiumStation : MonoBehaviour
         ring = bench.marker.GetComponent<LineRenderer>();
         ringMaterial = ring.material;
         original = ringMaterial.GetColor("_BaseColor");
-        reaction.Initialize();
+        // The scene can host several effects, but only the selected one runs.
+        reaction = System.Array.Find(GetComponentsInChildren<ExperimentEffect>(true),
+            effect => effect.Kind == flow.CurrentExperiment.effect);
+        if (reaction) reaction.Initialize();
+        else if (flow.CurrentExperiment.effect != ExperimentData.ReactionEffect.Bubbles &&
+                 flow.CurrentExperiment.effect != ExperimentData.ReactionEffect.None)
+            throw new System.InvalidOperationException("Eksik görsel efekt: " + flow.CurrentExperiment.effect);
     }
 
     private void OnDestroy()
     {
         if (vessel) vessel.GetComponent<Grabbable>().WhenPointerEventRaised -= VesselEvent;
         if (ringMaterial) Destroy(ringMaterial);
-    }
-
-    static void AllowGrab(BenchItemReturn item, bool active)
-    {
-        foreach (var hand in item.GetComponentsInChildren<HandGrabInteractable>(true)) hand.enabled = active;
-        foreach (var controller in item.GetComponentsInChildren<GrabInteractable>(true)) controller.enabled = active;
     }
 
     private void VesselEvent(PointerEvent evt)
@@ -67,20 +73,19 @@ public sealed class SodiumStation : MonoBehaviour
         elapsed = 0;
         dockPending = returnPending = false;
         speaker.Stop();
-        reaction.Stop();
+        if (reaction) reaction.Stop();
         shutter.localRotation = Quaternion.identity;
         spout.localPosition = parked;
         stream.gameObject.SetActive(false);
         padLight.SetActive(false);
-        AllowGrab(vessel, false);
-        AllowGrab(bench.token, false);
+        cabinet.Reset();
         bench.beaker.ClearContainer();
-        SetWater(0);
-        tip.gameObject.SetActive(true);
+        SetLevel(0);
+        tip.gameObject.SetActive(manager.CurrentExperiment.showSample);
         ringMaterial.SetColor("_BaseColor",original);
     }
 
-    private void SetWater(float fraction)
+    private void SetLevel(float fraction)
     {
         liquid.gameObject.SetActive(fraction > 0);
         liquid.localScale = new Vector3(liquidSize.x, Mathf.Max(.001f, fraction)*liquidSize.y, liquidSize.z);
@@ -89,11 +94,12 @@ public sealed class SodiumStation : MonoBehaviour
 
     public void Begin()
     {
+        if (manager.CurrentStep != ExperimentManager.Step.Preparation || Current != Phase.Closed) return;
         speaker.PlayOneShot(slideSound, .48f);
         elapsed = 0;
         Current = Phase.Opening;
         bench.caption.text = "1 / 5    MALZEME DOLABI";
-        bench.copy.text = "Sağındaki dolap açılıyor. Boş beheri bul.";
+        bench.copy.text = "Sağındaki dolap açılıyor. Listendeki kabı bul.";
         bench.action.gameObject.SetActive(false);
         bench.reset.gameObject.SetActive(true);
     }
@@ -104,11 +110,12 @@ public sealed class SodiumStation : MonoBehaviour
         Current = Phase.Filling;
         elapsed = 0;
         bench.action.gameObject.SetActive(false);
-        bench.copy.text = "Sanal dolum istasyonu çalışıyor. Beherdeki su seviyesini izle.";
+        bench.copy.text = "Dolum başladı. Kaptaki sıvı seviyesini izle.";
     }
 
     public void Tick()
     {
+        cabinet.Tick();
         elapsed += Time.deltaTime;
         switch (Current)
         {
@@ -119,8 +126,9 @@ public sealed class SodiumStation : MonoBehaviour
                 {
                     Current = Phase.Place;
                     padLight.SetActive(true);
-                    AllowGrab(vessel,true);
-                    bench.copy.text = "Dolaptaki boş beheri kavra. Solundaki ışıklı tabana dik olarak bırak.";
+                    cabinet.RequestVessel();
+                    bench.ShowShelf();
+                    bench.copy.text = "Listendeki kabı kavra ve soldaki ışıklı tabana dik bırak.";
                 }
                 break;
             case Phase.Place:
@@ -129,18 +137,18 @@ public sealed class SodiumStation : MonoBehaviour
                 {
                     returnPending = false;
                     vessel.ReturnHome();
-                    bench.copy.text = "Beher dolaba döndü. Tabanın ortasına dik olarak bırakmayı dene.";
+                    bench.copy.text = "Kap dolaba döndü. Tabanın ortasına dik olarak bırakmayı dene.";
                 }
                 if (!dockPending) break;
                 dockPending = false;
-                AllowGrab(vessel,false);
+                cabinet.Dock();
                 vessel.MoveTo(dock.position, Quaternion.identity);
                 padLight.SetActive(false);
                 speaker.PlayOneShot(clickSound,.36f);
                 Current = Phase.Docked;
-                bench.caption.text = "2 / 5    SU DOLUMU";
-                bench.copy.text = "Beher yerine oturdu. Su doldur düğmesiyle sanal istasyonu çalıştır.";
-                bench.actionLabel.text = "Su doldur";
+                bench.caption.text = "2 / 5    DOLUM   /   " + manager.CurrentExperiment.targetChemical.chemicalName;
+                bench.copy.text = "Kap yerine oturdu. Doldur düğmesiyle istasyonu çalıştır.";
+                bench.actionLabel.text = "Doldur";
                 bench.action.gameObject.SetActive(true);
                 break;
             case Phase.Filling:
@@ -150,12 +158,12 @@ public sealed class SodiumStation : MonoBehaviour
                 bool flowing = level > 0 && level < 1;
                 if (flowing && !stream.gameObject.activeSelf) speaker.PlayOneShot(fillSound,.6f);
                 stream.gameObject.SetActive(flowing);
-                SetWater(level);
+                SetLevel(level);
                 float amount = bench.beaker.Capacity*.5f*level - bench.beaker.CurrentAmount;
                 if (amount > 0) bench.beaker.AddChemical(manager.CurrentExperiment.targetChemical,amount);
                 if (elapsed < 2.78f) break;
                 Current = Phase.Ready;
-                AllowGrab(bench.token,true);
+                cabinet.RequestTool();
                 manager.StartExperiment();
                 break;
             case Phase.Ready:
@@ -169,21 +177,23 @@ public sealed class SodiumStation : MonoBehaviour
     {
         get
         {
-            Vector3 d = tip.position - bench.marker.position;
+            Vector3 d = ReleasePoint - bench.marker.position;
             return Current == Phase.Ready && !bench.beaker.IsEmpty && d.y > -.035f && d.y < .12f &&
                    d.x*d.x + d.z*d.z < .0036f;
         }
     }
 
-    public void RememberTip() => detached = tip.position;
+    private Vector3 ReleasePoint => tip.IsChildOf(bench.token.transform) ? tip.position : bench.token.transform.position;
+
+    public void RememberTip() => detached = ReleasePoint;
 
     public void Release(bool accepted)
     {
         bench.token.ReturnHome();
         if (!accepted) return;
         tip.gameObject.SetActive(false);
-        AllowGrab(bench.token,false);
-        reaction.Play(false,detached);
+        cabinet.Lock();
+        if (reaction) reaction.Play(false,detached);
     }
 
 }

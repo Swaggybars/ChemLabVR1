@@ -16,12 +16,32 @@ MonoBehaviour:
   experimentName: Sodyum ve Su
   description: "Sodyumun suyla etkileşimini incele ve açığa çıkan gazı keşfet."
   thumbnail: {fileID: 0}
-  theory: "Sodyum suyla tepkimeye girerken ısı ve hidrojen gazı açığa çıkar. Parçanın şekli nasıl değişecek?"
+  theory: "Sodyum bir alkali metaldir. Suyla etkileştiğinde gaz çıkar. Yüzeydeki parçanın hareketini ve şeklini izle."
   safetyWarning: "Yalnızca VR. Yanma ve aşındırıcı sıçrama tehlikesi vardır. Gerçekte denemeyin."
   reagent: {fileID: 11400000, guid: 414cdbad45d75634091292f7ed7bb5b4, type: 2}
   targetChemical: {fileID: 11400000, guid: 21c258967c653054b8de238c907a2a01, type: 2}
   effect: 2
-  grabInstruction: "Sağdaki bölmeden turkuaz saplı sanal maşayı kavra. Gümüş renkli Na modeli ucunda hazır."
+  vesselId: beaker
+  toolId: tongs
+  showSample: 1
+  materials: "Boş beher ve ucunda sodyum modeli olan turkuaz maşa. Su, soldaki dolum istasyonunda."
+  prediction:
+    prompt: "Sodyum suyla tepkimeye girdiğinde hangi gazın çıkacağını düşünüyorsun?"
+    choices:
+    - "Oksijen"
+    - "Hidrojen"
+    - "Karbondioksit"
+    correct: 1
+    feedback: "Kabarcıklardaki gaz hidrojendir (H₂)."
+  assessment:
+    prompt: "Sodyumun eriyip küreselleşmesi için gereken ısı nereden geldi?"
+    choices:
+    - "Tepkimeden"
+    - "Maşadan"
+    - "Dolum motorundan"
+    correct: 0
+    feedback: "Tepkime çevreye ısı verir. Sodyum bu ısıyla erir ve yüzey gerilimiyle küreselleşir."
+  grabInstruction: "Dolabın ikinci rafına geç. Turkuaz maşayı kavra. Gümüş renkli Na modeli ucunda hazır."
   releaseInstruction: "Maşanın ucunu sanal beherin üstündeki halkanın içine getir. Halka yeşile dönünce tutuşu bırak."
   observeInstruction: "Gaz kabarcıkları parçayı su yüzeyinde hareket ettirir. Açığa çıkan ısıyla sodyum eriyip küreselleşir."
   equation: "2Na + 2H₂O → 2NaOH + H₂"

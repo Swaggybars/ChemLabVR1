@@ -5,7 +5,16 @@ using UnityEngine;
 public class ExperimentManager : MonoBehaviour
 {
     public enum ExperimentState { NotStarted, Running, Completed }
-    public enum Step { Introduction, Grab, Release, Observe, Results }
+    public enum Step { Introduction, Safety, Prediction, Materials, Preparation, Grab, Release, Observe, Assessment, Feedback, Results }
+
+    public static readonly string[] Protection = { "Gözlük", "Önlük", "Eldiven" };
+    public int Worn { get; private set; }
+    public bool Protected => Worn == (1 << Protection.Length) - 1;
+    public int Prediction { get; private set; } = -1;
+    public int Answer { get; private set; } = -1;
+    public bool PredictedCorrectly => Prediction == experimentData.prediction.correct;
+    public bool AnsweredCorrectly => Answer == experimentData.assessment.correct;
+    private bool guided;
 
     [SerializeField] private ExperimentData experimentData;
 
@@ -37,9 +46,44 @@ public class ExperimentManager : MonoBehaviour
         return true;
     }
 
+    public void BeginGuided()
+    {
+        if (CurrentStep != Step.Introduction || !experimentData || !experimentData.IsReady) return;
+        guided = true;
+        SetStep(Step.Safety);
+    }
+
+    public void Choose(int index)
+    {
+        if (index < 0 || index >= 3) return;
+        switch (CurrentStep)
+        {
+            case Step.Safety:
+                Worn |= 1 << index;
+                Changed?.Invoke();
+                break;
+            case Step.Prediction:
+                Prediction = index;
+                SetStep(Step.Materials);
+                break;
+            case Step.Assessment:
+                Answer = index;
+                SetStep(Step.Feedback);
+                break;
+        }
+    }
+
+    public void ContinueGuide()
+    {
+        if (CurrentStep == Step.Safety && Protected) SetStep(Step.Prediction);
+        else if (CurrentStep == Step.Materials) SetStep(Step.Preparation);
+        else if (CurrentStep == Step.Feedback) SetStep(Step.Results);
+    }
+
+    // The isolated desktop preview can still exercise the reaction directly.
     public void StartExperiment()
     {
-        if (CurrentStep != Step.Introduction)
+        if (CurrentStep != (guided ? Step.Preparation : Step.Introduction))
             return;
 
         if (experimentData == null || !experimentData.IsReady)
@@ -81,10 +125,16 @@ public class ExperimentManager : MonoBehaviour
     public void CompleteExperiment()
     {
         if (CurrentStep == Step.Observe)
-            SetStep(Step.Results);
+            SetStep(guided ? Step.Assessment : Step.Results);
     }
 
-    public void ResetExperiment() => SetStep(Step.Introduction);
+    public void ResetExperiment()
+    {
+        guided = false;
+        Worn = 0;
+        Prediction = Answer = -1;
+        SetStep(Step.Introduction);
+    }
 
     private void SetStep(Step next)
     {

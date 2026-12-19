@@ -25,6 +25,27 @@ public class ExperimentData : ScriptableObject
     public ChemicalData targetChemical;
     public enum ReactionEffect { None, Bubbles, SodiumWater }
     public ReactionEffect effect;
+    [Header("Guided session")]
+    public string vesselId;
+    public string toolId;
+    public bool showSample;
+    public string materials;
+    public Question prediction;
+    public Question assessment;
+
+    [System.Serializable]
+    public class Question
+    {
+        public string prompt;
+        public string[] choices;
+        public int correct;
+        public string feedback;
+        public bool IsValid => !string.IsNullOrWhiteSpace(prompt) && choices?.Length == 3 &&
+            System.Array.TrueForAll(choices, s => !string.IsNullOrWhiteSpace(s)) &&
+            correct >= 0 && correct < choices.Length && !string.IsNullOrWhiteSpace(feedback);
+    }
+
+    [Header("Instructions")]
     [TextArea] public string grabInstruction;
     [TextArea] public string releaseInstruction;
     [TextArea] public string observeInstruction;
@@ -36,6 +57,8 @@ public class ExperimentData : ScriptableObject
     [TextArea] public string explanation;
 
     public bool IsReady =>
+        !string.IsNullOrWhiteSpace(vesselId) && !string.IsNullOrWhiteSpace(toolId) &&
+        !string.IsNullOrWhiteSpace(materials) && prediction?.IsValid == true && assessment?.IsValid == true &&
         reagent != null && targetChemical != null &&
         !string.IsNullOrWhiteSpace(experimentID) &&
         !string.IsNullOrWhiteSpace(experimentName) &&

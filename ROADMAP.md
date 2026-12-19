@@ -1,18 +1,10 @@
 # ChemLabVR · 1 Ocak 2027 teslim planı
 
-**Hedef** — Lise öğrencisi sanal laboratuvarda üç rehberli kimya deneyinden birini seçer, bir nesneyi kavrayıp hedefe bırakır, gözlemi denklemle ilişkilendirir ve deneyi yardımsız tekrarlayabilir.
+**Hedef** — Öğrenci sanal laboratuvarda tehlikeli bir olayı güvenle gözlemler, tahminini sınar ve sonucunu açıklar. 1 Ocak için ana hedef yedi deney, yedek kapsam beş deney. Sekizinci senaryo yalnızca testlere zaman kalırsa eklenecek.
 
-**Durum · 16 Aralık 2026** — EXP001'de dolap, boş beher, su dolumu ve sanal maşa kullanılabiliyor. İki tam tur Unity'de sınandı. Fiziksel Quest 3 testi bekliyor. [Test ve kanıt çizelgesi](TESTLER.md).
+**19 Aralık 2026** — EXP001 ortak dolabı, güvenlik kontrolünü ve iki soruyu kullanıyor. [Test kayıtları](TESTLER.md). Son oynanış değişiklikleri Unity projesinde. Geliştirici açıkça isteyene kadar APK üretimi bekliyor. Testler Unity ve Air Link üzerinden yapılacak.
 
-## Teslim kararları
-
-| Kapsam | Ne zaman seçilir? | Tamamlanmış ürün |
-|---|---|---|
-| Acil sürüm | 20 Aralık sonunda EXP001 tamamlanmadıysa tüm geliştirme zamanı ilk deneye ayrılır. | Doğrudan deney masasında açılan tek senaryo. Altı eğitim öğesi, etkileşim, gözlem, sonuç ve yeniden başlatma. |
-| Ana hedef | EXP001 oynanabiliyor ve yeniden başlatılabiliyorsa | Ortak laboratuvarda seçim paneli ve üç tamamlanmış senaryo. Her birinin ayrı içeriği, sonucu ve test kaydı var. |
-| 4–5 deney | İlk üçü, rapor taslağı ve cihaz testi önden bittiyse, 27 Aralık öncesinde ek zaman varsa | Yalnızca aynı bileşenlerle kurulabilen, kaynakları kontrol edilmiş ve cihazda denenmiş ek senaryolar. |
-
-**27 Aralık akşamı kapsamı kapat.** İki deney geçtiyse ikisini de koru. Tamamlanmayan kartları gizle. O tarihten sonra yalnızca hata düzeltme, doğrulama, kayıt ve rapor var. Çalışan son sürümü, ona karşılık gelen kaynak sürümünü ve kanıtları birlikte sakla.
+**27 Aralık akşamı kapsamı kapat.** Tamamlanmayan kartları gizle. Son iki günü test, düzeltme ve sunuma ayır.
 
 ## 1. Başlangıç noktası ve temizlik
 
@@ -30,8 +22,7 @@
 - [x] 14 Aralık'ta laboratuvara geçişteki geçersiz el pozları giderildi. Menüdeki konum kilidi, iki tur ve editörde çıkış tekrar sınandı.
 - [x] Düzeltilen sürüm 1.2 (3) olarak derlendi. `Quest-Kur.cmd --check` APK ve ADB yolunu doğruladı. USB ile kurulum fiziksel cihaz bekliyor.
 - [x] 16 Aralık'ta EXP001 için `SodiumStation` hazırlık aşamalarını, `SodiumReaction` ses ve efektleri üstlendi. 1.3 (4) APK üretildi. İmza, paket hizalaması ve kurulum aracı kontrol edildi.
-- [ ] 16 Aralık öncesinde [Quest kurulum kılavuzundaki](QUEST-KURULUM.md) hesap, yetki, sürücü ve kablo kontrollerini tamamla.
-- [ ] 16 Aralık'ta Quest 3 üzerinde menüleri, panelin okunabilirliğini, el ve kontrolcü takibini, tam deneyi ve çıkışı doğrula. Unity'nin Android için verdiği çift giriş sistemi uyarısını değerlendir.
+- [ ] Air Link üzerinden iki elle düğmeleri, raf değiştirmeyi, yanlış malzemenin geri dönüşünü, sıra takibini ve tekrar denemeyi doğrula.
 - [ ] Yeni çalışmalar için `Assets/_Project` altında kal. Satın alınmış paketlere yeni davranışları prefab varyantıyla ekle. Mevcut dosyaları topluca taşıma. MVP boyunca yeni ücretli içerik ve gereksiz paket yükseltmesi yok.
 
 ## 2. İlk deneyle birlikte kurulacak ortak sistem
@@ -44,12 +35,16 @@
 | Kontrol | Sanal beheri ve maşayı doğrudan kavra. Kontrolcüyle yakın tutuş öncelikli, mevcut el takibi korunur. İlk cihaz denemesinde daha güvenilir olanı seç. | Kullanıcı yer değiştirmeden tamamlar. İkinci giriş yöntemi teslim koşulu değildir. |
 | Veri | Mevcut `ExperimentData` içine teori, iki `ChemicalData` referansı, adımlar, hedef, görsel etki, denklem ve sonuç ekle. Kimyasal adı, formülü, açıklaması ve uyarısını kartlarda mevcut kaynaktan oku. | Kimlikler benzersiz. Eksik içeriği olan senaryo seçimde görünmez. |
 | Seçim | İlk hazır deney açılır. İkinci bir hazır deney eklenince oklarla kartlar arasında geçilir. | Yalnızca seçilen deneyin kartı görünür. |
-| Akış | `ExperimentManager` adımları yönetir. Tanıtım → hazır → kavrandı → hedefe bırakıldı → gözlem → sonuç. Bir adımı yalnızca beklenen olay ilerletir. | Test amaçlı “Tamamla” düğmesine ihtiyaç kalmaz. Yanlış nesne ve tekrar temas sonucu tetiklemez. |
+| Akış | `ExperimentManager` adımları yönetir. Tanıtım → güvenlik → tahmin → malzemeler → hazırlık → kavrama → bırakma → gözlem → değerlendirme → geri bildirim → sonuç. Bir adımı yalnızca beklenen olay ilerletir. | Test amaçlı “Tamamla” düğmesine ihtiyaç kalmaz. Yanlış nesne ve tekrar temas sonucu tetiklemez. |
 | Kap ve tepkime | `LiquidContainer` sıvıyı ve doluluk oranını tutar. Katı nesne kendine ait kimliği taşır. Hedef, bırakılan kimlik ile kaptaki kimliği deney tanımıyla karşılaştırır. | Katıyı sıvı miktarına eklemeden tanımlı görsel sonuç bir kez çalışır. Serbest karışım veya sürekli akış gerekmez. |
 | Görsel | Altı kap prefabındaki başlangıç miktarı sıfır. Deney yüklenirken sıvıyı ve miktarı açıkça ata. `Beaker liquid` gibi alt nesneleri boş, kısmi ve dolu durumlarla göster. | Sıfırda sıvı görünmez. Dolu kap ile veri tutarlıdır. Shader sorununda basit renkli model yeterlidir. |
 | Geri alma | Sıfırlama, tutuşu ve efektleri sonlandırır. Nesne konumları, hızlar, sıvı, kartlar ve adım geri alınır. Düşen nesne masaya döner. | Deney ortasında ve sonuçtan sonra tekrar çalışır. Başka senaryoya önceki durum taşınmaz. |
 
-**Ortak sistemin başarı ölçütü** — İkinci deney eklenirken yeni C# sınıfı veya sahne gerekmemesi. Gerekirse ikinci deneyi eklerken eksik ortak davranışı bir defa tamamla ve değişikliği kaydet. İlk deney çalışmadan genel kimya motoru kurmaya zaman harcama.
+**Yeni deney bağlama** — Aynı laboratuvarda bir `ExperimentData` tanımla. `vesselId` ve `toolId` değerlerini `ExperimentStation.cabinet.stock` içindeki benzersiz kimliklerle eşleştir. İkişer ardışık kayıt bir raf oluşturur. Kapta `LiquidContainer`, tutulacak her nesnede `BenchItemReturn`, fizik gövdesi ve Meta kavrama bileşenleri gerekir. Hazır katı modeli yalnızca ilgili araçta göster. Dolum kaynağı, deneyin hedef kimyasalını kullanır.
+
+`materials` alanına rehberin göstereceği malzemeleri yaz. `prediction` ve `assessment` için üçer seçenek, sıfırdan başlayan doğru yanıt indeksi ve açıklama tanımla. Öğrenci tahmini gözlem öncesinde kaydedilir, değerlendirmeden sonra iki yanıt açıklanır. Yanıtlar yalnızca o turda tutulur.
+
+Mevcut akış kap, dolum ve araçla bırakmayı destekler. Özel görsel tepkime gerekiyorsa `ExperimentEffect` bileşenini deney masasının altına ekle ve `Kind` değerini senaryoyla eşleştir. Farklı ekipman veya işlem sırası gerektiren deneyleri ayrıca doğrula.
 
 ## 3. Deney içeriği
 
@@ -58,40 +53,28 @@ Her deneyde **kısa teori, adım adım yönerge, kimyasal kartları, güvenlik u
 | Sıra | Sanal senaryo | Temsil edilecek gözlem ve kazanım | Denklem ve içerik kaynağı |
 |---|---|---|---|
 | EXP001 · kesin | Sodyum ve su | Kabarcıkları hidrojenle, küreselleşmeyi ısı çıkışıyla ilişkilendir. Olası tutuşma ayrı bir canlandırmadır. | 2Na + 2H₂O → 2NaOH + H₂ · [Chemguide](https://www.chemguide.co.uk/inorganic/group1/reacth2o.html) |
-| EXP002 · öneri | Magnezyum ve hidroklorik asit | Aynı gaz efekti, farklı başlangıç maddeleri ve ürünler. Denklemden ortak gazı bul. | Mg + 2HCl → MgCl₂ + H₂ · [Royal Society of Chemistry](https://edu.rsc.org/experiments/the-rate-of-reaction-of-magnesium-with-hydrochloric-acid/1916.article) |
-| EXP003 · öneri | Magnezyum ve bakır(II) sülfat | Metal yüzeyinde bakır görünümü ve çözeltide renk değişimi. Yer değiştirme ile gaz çıkışını ayırt et. | Mg + CuSO₄ → MgSO₄ + Cu · [Royal Society of Chemistry](https://edu.rsc.org/download?ac=546504) |
+| EXP002 | Asit ve baz | pH ve sıcaklık değişimini birlikte yorumla. | İçerik kontrolü bekliyor. |
+| EXP003 | Hidrojen peroksitin parçalanması | Katalizörün hız üzerindeki etkisini karşılaştır. | İçerik kontrolü bekliyor. |
+| EXP004 | Kuru buz | Süblimleşmeyi gözlemle. | Fiziksel hâl değişimi. |
+| EXP005 | Bakır ve nitrik asit | Renk değişimini ve gaz çıkışını yorumla. | İçerik kontrolü bekliyor. |
+| EXP006 | Şekerin karbonlaşması | Yapı ve görünüm değişimini ilişkilendir. | İçerik kontrolü bekliyor. |
+| EXP007 | CO₂ ve basınç | Farklı sistemlerin davranışını karşılaştır. | İçerik kontrolü bekliyor. |
+| EXP008 · ek hedef | Termit | Uzaktan sanal gösteride enerji değişimini gözlemle. | İçerik kontrolü bekliyor. |
 
-İkinci ve üçüncü senaryoda ortak magnezyum modelini kullan. Etkiler nitel ve temsili. Gerçek tehlike düzeylerini eşit kabul etme. Öğretim içeriği ve uyarıları yayımlamadan önce kimya öğretmeniyle gözden geçir. MEB kazanımı eşleştirmesi henüz yapılmadı.
+Yalnız EXP001 uygulanmış durumda. Diğer senaryolar için bilimsel içeriği ve uyarıları öğretmenle gözden geçir.
 
 ## 4. Günlük program
 
-14–31 Aralık arasında 14 hafta içi günü ve 4 hafta sonu günü var. Her hafta sonu günü 3 saat varsayımıyla **26 saat**. Bugün ve 1 Ocak geliştirme bütçesine dahil değil. Hafta sonu toplam 3 saatse aşağıdaki kısa plan **20 saat**. Derlemeyi mümkün olduğunca başka işle eş zamanlı yürüt.
+20–29 Aralık arasında yedi hafta içi günü birer saat, üç hafta sonu günü üçer saat. Toplam 16 saat.
 
-| Tarih | Saat | Oturum sonunda elde edilecek çıktı |
+| Tarih | Saat | Hedef |
 |---|---:|---|
-| 14 Pzt | 1 | `MainMenu` sahnesinden başla. Menü geçişlerini, simgenin hedefe bırakılmasını, masaya dönüşü ve tekrar oynamayı simülatörde kontrol et. ARBİS ve izin kapsamını kontrol et. |
-| 15 Sal | 1 | Simülatör geri bildirimini değerlendir. Değişiklik gerekirse APK’yı yeniden üretip doğrula. Gözlük için kablo ve kurulum yetkisini kontrol et. |
-| **16 Çar** | 1 | **Quest 3 oturumu A.** Kurulum, bilgisayardan bağımsız açılış, görüntü, masa konumu ve kavrama. Sonuçları [test çizelgesine](TESTLER.md) yaz. EXP001 bu oturum için şart değil. |
-| 17 Per | 1 | Cihazdaki engelleri önceliklendir. Menü yüksekliğini, yazı boyutunu ve hedef hassasiyetini kullanıcı gözlemine göre düzelt. |
-| 18 Cum | 1 | Kimyasal bilgi kartlarını gözden geçir. EXP001'de yanlış hedef ve tekrar testlerini tamamla. |
-| 19 Cmt | 3 | Sanal sodyum, dolu kap, tek seferlik gözlem ve sıfırlamayı simülatörde dene. Teori, kart ve uyarı panelini bağla. Raporun problem ve amaç taslağını aç. |
-| 20 Paz | 3 | EXP001 yönerge, denklem, sonuç ve tekrar dahil uçtan uca çalışıyor. İlk kararlı sürüm ve ekran kaydı saklandı. Rapor yöntem taslağı var. |
-| 21 Pzt | 1 | İlk deneydeki aksaklıklar giderildi. Yeni deney ekleme adımları ve gerekli veri alanları sabitlendi. |
-| 22 Sal | 1 | EXP002 verisi ve kimyasal kartları bağlandı. Yeni kod gerekip gerekmediği kaydedildi. |
-| 23 Çar | 1 | EXP003 verisi ve kaplama görünümü eklendi. İçerik kaynakları kontrol edildi. |
-| 24 Per | 1 | Masa üzerindeki deney seçimi, tekrar ve seçim ekranına dönüş çalışıyor. Ardışık deneylerde durum sızıntısı kontrol edildi. |
-| 25 Cum | 1 | Üç senaryo simülatörde sınandı, sonuçlar kaydedildi. Cihaz adayı APK ve önceki çalışan sürüm hazır. |
-| 26 Cmt | 3 | Cihaz oturumu B için önerilen gün, erişim henüz kesinleşmedi. Her senaryo için tekrarlar, okunabilirlik ve yeniden başlatma testleri. Kanıt görüntüleri ve hata listesi. |
-| 27 Paz | 3 | Kritik hatalar ve son tekrarlar. Kapsam kapatıldı. Raporun bulgular tablosu ve sınırlılıkları yazıldı. |
-| 28 Pzt | 1 | Raporun problem, ilgili çalışmalar, özgün katkı ve yöntem bölümleri gerçek uygulamayla eşleştirildi. |
-| 29 Sal | 1 | Ölçümlerden bulgular ve sonuç yazıldı. Kaynakça, kullanılan varlıklar ve geliştirme desteği kayda geçirildi. |
-| 30 Çar | 1 | Özet ve rapor PDF kontrolü, varsa kısa demo videosu. Ek cihaz günü varsa son APK doğrulaması öncelikli. |
-| 31 Per | 1 | Teslim paketi açılarak kontrol edildi. Başvuru alanları ve dosyalar gözden geçirildi. Kaynak sürümü, APK, testler ve rapor eşleştirildi. |
-| 1 Ocak Cum | 0 | İç teslim. Planlı özellik geliştirmesi yok. Başvuru sahibi TYBS yükleme ve onay durumunu kontrol eder. |
-
-**20 saatlik seçenek** — 19, 20, 26 ve 27 Aralık oturumlarını 90'ar dakikaya indir. İlk hafta sonu cihazda saptanan sorunlar ve tek deney, ikinci hafta sonu test ve bulgular öncelikli. Hazır tek panel kullan, isteğe bağlı videoyu ve 4–5. deneyleri çıkar. Üç deney hedefi korunur, testten geçmeyenler teslim kapsamına alınmaz.
-
-**Cihaz günü değişirse** — Tarihi beklemeden ilk erişimde A oturumunu yap. O günün diğer görevlerini hafta sonuna taşı. Tek erişim varsa önce kurulum, ardından EXP001 ve tekrar, sonra diğer senaryolar. Cihazda denenmeyen sürümü açıkça etiketle. [Test sırası ve aksaklıklar](TESTLER.md).
+| 20 Aralık | 3 | Ortak sistem ve sodyum için gerçek kontrolcü doğrulaması. |
+| 21–25 Aralık | 5 | Sırayla EXP002–006 üzerinde çalış. Her gün sonunda tamamlanma durumuna göre kapsamı değerlendir. |
+| 26 Aralık | 3 | EXP007, önceki eksikler ve yalnızca süre kalırsa EXP008. |
+| 27 Aralık | 3 | Sorular, rehberler, arayüz, deneyler arası geçiş ve kapsam kararı. |
+| 28–29 Aralık | 2 | Air Link, hata düzeltmeleri, test kanıtları ve tanıtım. |
+| 30–31 Aralık | 2 | Yedek süre, rapor ve teslim kontrolü. |
 
 ## 5. Başvuru ve sorumluluklar
 

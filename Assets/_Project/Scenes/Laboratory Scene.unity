@@ -20714,7 +20714,37 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 41db9fa19410b174b8066de54112980e, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SodiumStation
+  m_EditorClassIdentifier: Assembly-CSharp::ExperimentStation
+  cabinet:
+    stock:
+    - id: beaker
+      label: BEHER
+      body: {fileID: 1998884959}
+      offset: {x: 0, y: 0, z: 0}
+    - id: flask
+      label: ERLEN
+      displayScale: 0.82
+      body: {fileID: 40885963}
+      offset: {x: 0, y: 0, z: 0}
+    - id: tube
+      label: TÜP
+      body: {fileID: 1087857589}
+      offset: {x: 0, y: 0, z: 0}
+    - id: tongs
+      label: MAŞA
+      body: {fileID: 682945555}
+      offset: {x: 0, y: 0.027, z: -0.041}
+    - id: spareBeaker
+      label: YEDEK KAP
+      body: {fileID: 852196483}
+      offset: {x: 0, y: 0, z: 0}
+    - id: spareTube
+      label: YEDEK TÜP
+      body: {fileID: 1502803797}
+      offset: {x: 0, y: 0, z: 0}
+    leftLabel: {fileID: 1298732429}
+    rightLabel: {fileID: 1999861153}
+    toolStand: {fileID: 1517970504}
   shutter: {fileID: 704504641}
   dock: {fileID: 129277948}
   spout: {fileID: 1896678603}
@@ -20722,7 +20752,6 @@ MonoBehaviour:
   liquid: {fileID: 918375778}
   tip: {fileID: 131255937}
   padLight: {fileID: 456779015}
-  reaction: {fileID: 1734111474}
   slideSound: {fileID: 8300000, guid: 87a76d40beeb6414db7dd873a9757aa6, type: 3}
   fillSound: {fileID: 8300000, guid: f4eb131662a4d474ebc3f488c21b69fc, type: 3}
   clickSound: {fileID: 8300000, guid: 05180e93048b88745954bbc4720b8264, type: 3}
@@ -42969,7 +42998,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: CHEMLAB   /   Na
+  m_text: CHEMLAB   /   VR
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 2f9e20386c3f62a43bb9762d60c93082, type: 2}
   m_sharedMaterial: {fileID: -8332223564370872840, guid: 2f9e20386c3f62a43bb9762d60c93082, type: 2}

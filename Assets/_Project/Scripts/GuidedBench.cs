@@ -16,20 +16,19 @@ public sealed class GuidedBench : MonoBehaviour
 
     private ExperimentManager manager;
     private Grabbable grab;
-    private BenchItemReturn[] equipment;
+    public Button[] Choices { get; } = new Button[3];
+    private readonly TMP_Text[] labels = new TMP_Text[3];
     private ExperimentData Data => manager.CurrentExperiment;
     private bool releasePending;
     private ChemicalData releasedInto;
     private float elapsed;
-    private SodiumStation station;
+    private ExperimentStation station;
     private TMP_Text resetLabel;
     private bool replaying;
 
     private void Start()
     {
         manager = GetComponent<ExperimentManager>();
-        equipment = GetComponentsInChildren<BenchItemReturn>();
-        grab = token.GetComponent<Grabbable>();
         if (!Data || !Data.IsReady)
         {
             copy.text = "Deney verisi eksik.";
@@ -37,11 +36,22 @@ public sealed class GuidedBench : MonoBehaviour
             reset.interactable = false;
             return;
         }
+        station = GetComponent<ExperimentStation>();
+        station.Initialize(this,manager);
+        grab = token.GetComponent<Grabbable>();
         grab.WhenPointerEventRaised += HandleGrab;
-        if (Data.effect == ExperimentData.ReactionEffect.SodiumWater)
+        // Created before GazeMenu.Start gathers the panel's controller targets.
+        for (int i = 0; i < Choices.Length; i++)
         {
-            station = GetComponent<SodiumStation>();
-            station.Initialize(this,manager);
+            int index = i;
+            var button = Choices[i] = Instantiate(reset, reset.transform.parent);
+            button.name = "Seçenek " + (i+1);
+            var rect = (RectTransform)button.transform;
+            rect.sizeDelta = new Vector2(340,80);
+            rect.anchoredPosition = new Vector2((i-1)*360, -71);
+            labels[i] = button.GetComponentInChildren<TMP_Text>(true);
+            labels[i].rectTransform.sizeDelta = new Vector2(320,74);
+            button.onClick.AddListener(() => manager.Choose(index));
         }
         resetLabel = reset.GetComponentInChildren<TMP_Text>(true);
         manager.Changed += Refresh;
@@ -67,11 +77,8 @@ public sealed class GuidedBench : MonoBehaviour
         else if (evt.Type == PointerEventType.Unselect && !token.IsHeld)
         {
             // Record the hit before throw velocity moves the token on the next physics step.
-            Vector3 delta = token.transform.position - marker.position;
-            bool inside = !beaker.IsEmpty && Vector3.Dot(beaker.transform.up, Vector3.up) > .8f &&
-                Mathf.Abs(delta.y) < .135f && delta.x * delta.x + delta.z * delta.z < .009f;
-            if (station) station.RememberTip();
-            releasedInto = (station ? station.InTarget : inside) ? beaker.Chemical : null;
+            station.RememberTip();
+            releasedInto = station.InTarget ? beaker.Chemical : null;
             releasePending = manager.CurrentStep == Step.Release;
         }
         else if (evt.Type == PointerEventType.Cancel && !token.IsHeld)
@@ -84,21 +91,18 @@ public sealed class GuidedBench : MonoBehaviour
     private void Update()
     {
         if (!Data || !Data.IsReady) return;
-        if (station) station.Tick();
-        bool held = false;
-        foreach (var item in equipment) held |= item.IsHeld;
-        reset.interactable = !held;
-        menu.interactable = !held;
-        if (manager.CurrentStep == Step.Introduction) action.interactable = !held;
+        station.Tick();
+        bool held = station.cabinet.Holding;
+        reset.interactable = menu.interactable = !held;
+        if (manager.CurrentStep == Step.Preparation || manager.CurrentStep == Step.Grab)
+            action.interactable = !held;
 
         if (releasePending && !token.IsHeld)
         {
             releasePending = false;
             bool accepted = manager.TryRelease(Data.reagent, releasedInto);
-            if (station) station.Release(accepted);
-            else if (accepted)
-                token.gameObject.SetActive(false);
-            if (!accepted) caption.text = station ? "Hedef dışı. Maşa dolaba döndü." : "Hedefin dışında kaldı.";
+            station.Release(accepted);
+            if (!accepted) copy.text = "Hedef dışı. Araç dolaba döndü. " + Data.releaseInstruction;
         }
 
         if (replaying)
@@ -108,12 +112,12 @@ public sealed class GuidedBench : MonoBehaviour
         }
         if (manager.CurrentStep != Step.Observe) return;
         elapsed += Time.deltaTime;
-        if (station)
+        if (station.reaction)
         {
             action.interactable = !station.reaction.Playing;
-            if (elapsed > 2.7f && caption.text != "5 / 5    ISI ÇIKIŞI")
+            if (!string.IsNullOrEmpty(Data.energyNote) && elapsed > 2.7f && caption.text != "5 / 5    ENERJİ")
             {
-                caption.text = "5 / 5    ISI ÇIKIŞI";
+                caption.text = "5 / 5    ENERJİ";
                 copy.text = Data.energyNote;
             }
             return;
@@ -131,26 +135,52 @@ public sealed class GuidedBench : MonoBehaviour
         }
     }
 
+    public void ShowShelf()
+    {
+        caption.text = station.cabinet.Status;
+        actionLabel.text = "Diğer raf";
+        action.gameObject.SetActive(station.cabinet.ShelfCount > 1);
+    }
+
     private void Advance()
     {
-        if (station && manager.CurrentStep == Step.Introduction)
+        if (station.cabinet.Holding || station.Playing) return;
+        switch (manager.CurrentStep)
         {
-            if (station.Current == SodiumStation.Phase.Closed) station.Begin();
-            else station.Fill();
-            return;
+            case Step.Introduction:
+                manager.BeginGuided();
+                break;
+            case Step.Safety:
+            case Step.Feedback:
+                manager.ContinueGuide();
+                break;
+            case Step.Materials:
+                manager.ContinueGuide();
+                station.Begin();
+                break;
+            case Step.Preparation when station.Current == ExperimentStation.Phase.Docked:
+                station.Fill();
+                break;
+            case Step.Preparation when station.Current == ExperimentStation.Phase.Place:
+            case Step.Grab:
+                station.cabinet.Next();
+                ShowShelf();
+                break;
+            case Step.Observe when elapsed >= 2f:
+                manager.CompleteExperiment();
+                break;
+            case Step.Results:
+                ResetBench();
+                break;
         }
-        if (station && station.reaction.Playing) return;
-        if (manager.CurrentStep == Step.Introduction) manager.StartExperiment();
-        else if (manager.CurrentStep == Step.Observe && elapsed >= 2f) manager.CompleteExperiment();
-        else if (manager.CurrentStep == Step.Results) ResetBench();
     }
 
     private void ResetOrReplay()
     {
-        if (!station || manager.CurrentStep != Step.Results) { ResetBench(); return; }
+        if (!station.HasReplay || manager.CurrentStep != Step.Results) { ResetBench(); return; }
         replaying = true;
-        caption.text = "OLASI TUTUŞMA   /   YENİDEN CANLANDIRMA";
-        copy.text = "Hidrojen tutuşabilir. Sarı ışık, ısınan sodyumun yaydığı ışıktır. Bu etki her tepkimede görülmez.";
+        caption.text = station.reaction.ReplayTitle;
+        copy.text = station.reaction.ReplayDescription;
         action.gameObject.SetActive(false);
         reset.gameObject.SetActive(false);
         station.reaction.Play(true);
@@ -158,29 +188,39 @@ public sealed class GuidedBench : MonoBehaviour
 
     private void ResetBench()
     {
-        foreach (var item in equipment) if (item.IsHeld) return;
-        releasePending = false;
-        replaying = false;
-        token.gameObject.SetActive(true);
-        foreach (var item in equipment) item.ReturnHome();
-        if (station) station.ResetStation();
-        else if (beaker.Chemical != Data.targetChemical || beaker.IsEmpty)
-        {
-            beaker.ClearContainer();
-            beaker.AddChemical(Data.targetChemical, beaker.Capacity * .5f);
-        }
-        symbol.text = Data.reagent.chemicalFormula;
+        if (station.cabinet.Holding) return;
+        releasePending = replaying = false;
+        station.ResetStation();
         manager.ResetExperiment();
+    }
+
+    private void ShowChoices(string[] options)
+    {
+        bool safety = manager.CurrentStep == Step.Safety;
+        copy.rectTransform.anchoredPosition = new Vector2(-2,26);
+        copy.rectTransform.sizeDelta = new Vector2(1040,92);
+        for (int i = 0; i < Choices.Length; i++)
+        {
+            bool worn = safety && (manager.Worn & (1 << i)) != 0;
+            Choices[i].gameObject.SetActive(true);
+            Choices[i].interactable = !worn;
+            labels[i].text = options[i] + (worn ? "  •  Hazır" : "");
+            labels[i].color = worn ? new Color(.32f,.97f,.78f) : Color.white;
+        }
     }
 
     private void Refresh()
     {
         var step = manager.CurrentStep;
-        marker.gameObject.SetActive(step == Step.Release || (!station && step == Step.Observe));
+        marker.gameObject.SetActive(step == Step.Release);
         foreach (var bubble in bubbles) bubble.gameObject.SetActive(false);
-        action.gameObject.SetActive(step != Step.Grab && step != Step.Release);
-        reset.gameObject.SetActive(step != Step.Introduction && (station || step != Step.Results));
-        resetLabel.text = station && step == Step.Results ? "Tutuşmayı izle" : "Sıfırla";
+        foreach (var choice in Choices) choice.gameObject.SetActive(false);
+        copy.rectTransform.anchoredPosition = new Vector2(-2,-22);
+        copy.rectTransform.sizeDelta = new Vector2(1040,182);
+        action.gameObject.SetActive(step != Step.Release && step != Step.Prediction &&
+                                    step != Step.Assessment && step != Step.Preparation);
+        reset.gameObject.SetActive(step != Step.Introduction && (station.HasReplay || step != Step.Results));
+        resetLabel.text = station.HasReplay && step == Step.Results ? station.reaction.ReplayLabel : "Sıfırla";
         heading.text = Data.experimentName;
         action.interactable = true;
         switch (step)
@@ -188,27 +228,63 @@ public sealed class GuidedBench : MonoBehaviour
             case Step.Introduction:
                 copy.text = Data.theory + "\n<color=#FFDA95>" + Data.safetyWarning + "</color>";
                 caption.text = $"{Data.reagent.chemicalName} ({Data.reagent.chemicalFormula})    +    {Data.targetChemical.chemicalName} ({Data.targetChemical.chemicalFormula})";
-                actionLabel.text = station ? "Dolabı aç" : "Deneyi başlat";
+                actionLabel.text = "Güvenlik";
+                break;
+            case Step.Safety:
+                int equipped = 0;
+                for (int i = 0; i < Choices.Length; i++)
+                    if ((manager.Worn & (1 << i)) != 0) equipped++;
+                caption.text = $"GÜVENLİK   /   KORUYUCU EKİPMAN    {equipped} / {Choices.Length}";
+                copy.text = manager.Protected ? "Üç ekipman da hazır. Tahminini yapmak için devam et."
+                    : "Sanal laboratuvara hazırlanmak için üç ekipmanı da seç.";
+                ShowChoices(ExperimentManager.Protection);
+                actionLabel.text = "Devam";
+                action.interactable = manager.Protected;
+                action.gameObject.SetActive(manager.Protected);
+                break;
+            case Step.Prediction:
+                caption.text = "DENEY ÖNCESİ   /   TAHMİN";
+                copy.text = Data.prediction.prompt;
+                ShowChoices(Data.prediction.choices);
+                break;
+            case Step.Materials:
+                caption.text = "MALZEME LİSTESİ";
+                copy.text = Data.materials + "\nMalzemeleri sırayla al. Diğer raf düğmesiyle bölmeler arasında geçiş yap.";
+                actionLabel.text = "Dolabı aç";
+                break;
+            case Step.Preparation:
                 break;
             case Step.Grab:
-                caption.text = station ? "3 / 5    SANAL MAŞA" : "1 / 3     KAVRAMA";
+                ShowShelf();
                 copy.text = Data.grabInstruction + "\n" + Data.reagent.description;
                 break;
             case Step.Release:
-                caption.text = station ? "4 / 5    HEDEF" : "2 / 3     HEDEF";
+                caption.text = "4 / 5    HEDEF";
                 copy.text = Data.releaseInstruction + "\n" + Data.targetChemical.description;
                 break;
             case Step.Observe:
                 elapsed = 0;
-                caption.text = station ? "5 / 5    GÖZLEM" : "3 / 3     GÖZLEM";
+                caption.text = "5 / 5    GÖZLEM";
                 copy.text = Data.observeInstruction;
-                actionLabel.text = "Sonucu gör";
+                actionLabel.text = "Değerlendirme";
                 action.interactable = false;
+                break;
+            case Step.Assessment:
+                caption.text = "DENEY SONRASI   /   DEĞERLENDİRME";
+                copy.text = Data.assessment.prompt;
+                ShowChoices(Data.assessment.choices);
+                break;
+            case Step.Feedback:
+                caption.text = manager.AnsweredCorrectly ? "DOĞRU YANIT" : "GÖZLEMİ YORUMLAYALIM";
+                copy.text = "Tahminin: " + Data.prediction.choices[manager.Prediction] +
+                    (manager.PredictedCorrectly ? " (doğru). " : ". ") + Data.prediction.feedback +
+                    "\nYanıtın: " + Data.assessment.choices[manager.Answer] + ". " + Data.assessment.feedback;
+                actionLabel.text = "Sonucu gör";
                 break;
             case Step.Results:
                 caption.text = Data.equation;
                 copy.text = Data.observation + "\n" + Data.explanation;
-                if (station) copy.text += "\n" + Data.energyNote;
+                if (!string.IsNullOrEmpty(Data.energyNote)) copy.text += "\n" + Data.energyNote;
                 actionLabel.text = "Tekrar dene";
                 break;
         }
