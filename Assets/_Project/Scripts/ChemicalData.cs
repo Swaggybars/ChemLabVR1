@@ -32,7 +32,7 @@ public class ChemicalData : ScriptableObject
         None = 0, Gas = 1, Corrosive = 2, Flammable = 4, Environment = 8, Irritant = 16,
         Oxidizer = 32, Health = 64, Toxic = 128, Explosive = 256
     }
-    public enum Family { Unspecified, Acid, Base, WaterReactive, Water }
+    public enum Family { Unspecified, Acid, Base, WaterReactive, Water, Peroxide, ManganeseDioxide }
     public Hazard hazards;
     public Family storageFamily;
 

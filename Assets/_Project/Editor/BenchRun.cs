@@ -28,6 +28,13 @@ public static class BenchRun
             StorageGuide.Intersection(ChemicalData.Hazard.None,ChemicalData.Hazard.Health)!='?')
             throw new Exception("Storage matrix");
         Debug.Log("MATRIX PASS");
+        var slow = PeroxideEffect.Model(5,false);
+        var fast = PeroxideEffect.Model(5,true);
+        if (slow.fraction>=fast.fraction || slow.temperature>=fast.temperature ||
+            PeroxideEffect.Model(0,true).fraction!=0 ||
+            Mathf.Abs(PeroxideEffect.Model(2000000,true).fraction-PeroxideEffect.Model(2000000,false).fraction)>.0001f)
+            throw new Exception("Catalyst changed final yield");
+        Debug.Log("KINETICS PASS");
         EditorSceneManager.OpenScene("Assets/_Project/Scenes/MainMenu.unity");
         // This batch run injects synthetic controller and grab events without an XR runtime.
         var xr = UnityEngine.XR.Management.XRGeneralSettings.Instance;
@@ -127,18 +134,20 @@ public static class BenchRun
         Scene("MainMenu");
         GameObject.Find("Deneyleri keşfet").GetComponent<Button>().onClick.Invoke();
         yield return new WaitForSeconds(.35f);
-        foreach (bool acid in new[]{true,false})
+        foreach (int scenario in new[]{3,2,1})
         {
-            var run = RunScenario(acid);
+            var run = RunScenario(scenario);
             while(run.MoveNext()) yield return run.Current;
         }
     }
 
-    static IEnumerator RunScenario(bool acid)
+    static IEnumerator RunScenario(int scenario)
     {
+        bool acid = scenario==2;
+        bool peroxide = scenario==3;
         var pick=Object.FindAnyObjectByType<ExperimentSelectionManager>();
-        if (acid) pick.next.onClick.Invoke();
-        if(pick.title.text!=(acid ? "Asit ve Baz" : "Sodyum ve Su")) throw new Exception("selection data");
+        for(int i=1;i<scenario;i++) pick.next.onClick.Invoke();
+        if(pick.title.text!=(peroxide ? "Hidrojen Peroksit" : acid ? "Asit ve Baz" : "Sodyum ve Su")) throw new Exception("selection data");
         pick.enter.onClick.Invoke();
         yield return new WaitForSeconds(.55f);
         Scene("Laboratory Scene");
@@ -189,7 +198,7 @@ public static class BenchRun
             if (!controller || !hand || controller.isActiveAndEnabled != expected || hand.isActiveAndEnabled != expected)
                 throw new Exception("Grab state " + item.name + " controller=" + controller + " hand=" + hand);
         }
-        for(int turn=1;turn<=(acid ? 1 : 2);turn++)
+        for(int turn=1;turn<=(scenario==1 ? 2 : 1);turn++)
         {
             CheckGrab(vessel,false);
             CheckGrab(g,false);
@@ -203,8 +212,8 @@ public static class BenchRun
             if(manager.CurrentStep != ExperimentManager.Step.Prediction) throw new Exception("Prediction");
             yield return null;
             Shot("Prediction",lab);
-            SelectOption(acid ? 2 : turn==1 ? 0 : 1);
-            if(manager.CurrentStep != ExperimentManager.Step.Materials || manager.PredictedCorrectly != (acid || turn==2))
+            SelectOption(peroxide ? 1 : acid ? 2 : turn==1 ? 0 : 1);
+            if(manager.CurrentStep != ExperimentManager.Step.Materials || manager.PredictedCorrectly != (peroxide || acid || turn==2))
                 throw new Exception("Materials");
             yield return null;
             Shot("Kit",lab);
@@ -276,7 +285,7 @@ public static class BenchRun
             if (!g.gameObject.activeInHierarchy || !vessel.gameObject.activeInHierarchy) throw new Exception("Shelf 2");
             CheckGrab(g,true);
             yield return null;
-            Shot(acid ? "Cartridge" : "ShelfB",lab,true);
+            Shot(peroxide ? "Spatula" : acid ? "Cartridge" : "ShelfB",lab,true);
             Pick();
             Send(PointerEventType.Move,origin);
             yield return null;
@@ -288,12 +297,55 @@ public static class BenchRun
             yield return new WaitForFixedUpdate();
             Pick();
             var point=lab.marker.position+Vector3.up*.045f-(station.tip.position-token.transform.position);
+            if (peroxide)
+            {
+                Send(PointerEventType.Move,point+Vector3.left*.157f);
+                yield return new WaitForFixedUpdate();
+                if (station.InTarget) throw new Exception("Control accepted spatula");
+            }
             Send(PointerEventType.Move,point);
             yield return new WaitForFixedUpdate();
             Debug.Log("DROPPING "+token.transform.position+" at "+lab.marker.position);
             LetGo(point);
             yield return new WaitForSeconds(.35f);
-            if (acid)
+            if (peroxide)
+            {
+                var reaction = station.reaction as PeroxideEffect;
+                if (!reaction || !reaction.Comparing || !station.Playing || reactions!=1 ||
+                    manager.CurrentStep!=ExperimentManager.Step.Observe || !lab.action.interactable ||
+                    effect.bead.gameObject.activeSelf || effect.glow.enabled) throw new Exception("Peroxide start");
+                yield return new WaitForSeconds(1.3f);
+                lab.action.onClick.Invoke();
+                if (manager.CurrentStep!=ExperimentManager.Step.Observe || reaction.BubbleCount<15 ||
+                    !station.Meter.Visible || station.Meter.Temperature<=25 || reaction.ControlFraction>.001f)
+                    throw new Exception("Compared samples");
+                var first = station.Meter.OxygenFraction;
+                var count = reaction.BubbleCount;
+                yield return new WaitForSeconds(.48f);
+                if (!reaction.Paused || station.Meter.OxygenFraction!=first || reaction.BubbleCount!=count)
+                    throw new Exception("Paused observation changed");
+                Shot("OxygenPaused",lab);
+                lab.action.onClick.Invoke();
+                yield return null;
+                if (reaction.Paused) throw new Exception("Resume");
+                Debug.Log("OXYGEN PAUSE PASS");
+                Debug.Log($"OXYGEN start fraction={first} bubbles={reaction.BubbleCount} temp={station.Meter.Temperature}");
+                Shot("MeterOxygen",lab,true);
+                Shot("OxygenInfo",lab);
+                yield return new WaitForSeconds(5);
+                if (station.Meter.OxygenFraction<=first || reaction.BubbleCount==0)
+                    throw new Exception("Oxygen evolution");
+                Shot("MeterSlow",lab,true);
+                yield return new WaitForSeconds(5);
+                Debug.Log($"OXYGEN end fraction={station.Meter.OxygenFraction} temp={station.Meter.Temperature}");
+                if (station.Playing || reaction.BubbleCount!=0 || station.Meter.OxygenFraction<.9f ||
+                    station.Meter.OxygenFraction>=1 || reaction.ControlFraction>.001f ||
+                    lab.beaker.CurrentAmount>=lab.beaker.Capacity*.5f || lab.beaker.IsEmpty)
+                    throw new Exception("Peroxide end");
+                Shot("OxygenComparison",lab);
+                Debug.Log("PEROXIDE PASS");
+            }
+            else if (acid)
             {
                 if (manager.CurrentStep!=ExperimentManager.Step.Observe || reactions!=1 || !station.Meter.Visible ||
                     station.Meter.PH>.01f || effect.bead.gameObject.activeSelf || lab.bubbles[0].gameObject.activeSelf)
@@ -329,8 +381,8 @@ public static class BenchRun
             if(manager.CurrentStep!=ExperimentManager.Step.Assessment)throw new Exception("question");
             yield return null;
             Shot("Question",lab);
-            SelectOption(acid ? 1 : turn==1 ? 2 : 0);
-            if(manager.CurrentStep!=ExperimentManager.Step.Feedback || manager.AnsweredCorrectly != (acid || turn==2))
+            SelectOption(peroxide ? 0 : acid ? 1 : turn==1 ? 2 : 0);
+            if(manager.CurrentStep!=ExperimentManager.Step.Feedback || manager.AnsweredCorrectly != (peroxide || acid || turn==2))
                 throw new Exception("feedback");
             lab.copy.ForceMeshUpdate();
             if(lab.copy.isTextOverflowing)throw new Exception("Feedback overflow");
@@ -343,7 +395,19 @@ public static class BenchRun
             Debug.Log("RESULT PASS");
             yield return null;
             if (acid) Shot("AcidResult",lab);
-            if (!acid && turn==1)
+            if (peroxide)
+            {
+                Shot("PeroxideResult",lab);
+                lab.reset.onClick.Invoke();
+                yield return new WaitForSeconds(1.2f);
+                if (!station.Playing || reactions!=1 || ((PeroxideEffect)station.reaction).BubbleCount==0 ||
+                    station.Meter.OxygenFraction>.5f) throw new Exception("Peroxide replay");
+                yield return new WaitForSeconds(PeroxideEffect.Duration);
+                if (reactions!=1 || manager.CurrentStep!=ExperimentManager.Step.Results || !lab.action.gameObject.activeSelf)
+                    throw new Exception("Peroxide replay end");
+                Debug.Log("OXYGEN REPLAY PASS");
+            }
+            if (scenario==1 && turn==1)
             {
                 lab.reset.onClick.Invoke();
                 yield return new WaitForSeconds(1.72f);
@@ -356,6 +420,7 @@ public static class BenchRun
             yield return new WaitForSeconds(.35f);
             if(manager.CurrentStep!=ExperimentManager.Step.Introduction || manager.Worn!=0 || manager.Answer!=-1 || manager.Prediction!=-1 || Vector3.Distance(token.transform.position,origin)>.01f)
                 throw new Exception("reset");
+            if(peroxide && ((PeroxideEffect)station.reaction).Comparing) throw new Exception("Comparison reset");
             if(station.Meter.Visible || !lab.beaker.IsEmpty) throw new Exception("Probe reset");
             Debug.Log("REACTION PASS "+turn);
         }

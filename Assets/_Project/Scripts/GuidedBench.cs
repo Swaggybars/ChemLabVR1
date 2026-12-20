@@ -121,8 +121,8 @@ public sealed class GuidedBench : MonoBehaviour
         elapsed += Time.deltaTime;
         if (station.reaction)
         {
-            action.interactable = !station.reaction.Playing;
-            if (station.reaction is NeutralisationEffect) return;
+            action.interactable = !station.reaction.Playing || station.reaction is PeroxideEffect;
+            if (station.reaction is NeutralisationEffect or PeroxideEffect) return;
             if (!string.IsNullOrEmpty(Data.energyNote) && elapsed > 2.7f && caption.text != "5 / 5    ENERJİ")
             {
                 caption.text = "5 / 5    ENERJİ";
@@ -152,7 +152,13 @@ public sealed class GuidedBench : MonoBehaviour
 
     private void Advance()
     {
-        if (Holding || station.Playing) return;
+        if (Holding) return;
+        if (station.Playing)
+        {
+            if (manager.CurrentStep == Step.Observe && station.reaction is PeroxideEffect peroxide)
+                peroxide.TogglePause();
+            return;
+        }
         switch (manager.CurrentStep)
         {
             case Step.Introduction:

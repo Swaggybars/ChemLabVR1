@@ -33,13 +33,19 @@ public sealed class ExperimentStation : MonoBehaviour
     {
         bench = view;
         manager = flow;
-        if (flow.CurrentExperiment.effect == ExperimentData.ReactionEffect.Neutralisation)
+        var data = flow.CurrentExperiment;
+        if (data.effect == ExperimentData.ReactionEffect.Neutralisation ||
+            data.effect == ExperimentData.ReactionEffect.Peroxide)
         {
             // The second tool bay reuses the Meta hand/controller setup of the tongs.
             var bay = System.Array.Find(cabinet.stock, x => x.id == "tongs");
-            bay.id = "dispenser";
-            bay.label = "NaOH";
-            gameObject.AddComponent<NeutralisationEffect>();
+            bay.id = data.toolId;
+            bay.label = data.reagent.chemicalFormula;
+            if (data.effect == ExperimentData.ReactionEffect.Peroxide)
+                gameObject.AddComponent<PeroxideEffect>();
+            else gameObject.AddComponent<NeutralisationEffect>();
+            foreach (var text in GetComponentsInChildren<TMPro.TMP_Text>(true))
+                if (text.text == "H₂O") text.text = data.targetChemical.chemicalFormula;
             // Clear serialized sodium-only visuals before the shared station is displayed.
             var sodium = GetComponentInChildren<SodiumReaction>(true);
             if (sodium) sodium.Initialize();
@@ -175,12 +181,12 @@ public sealed class ExperimentStation : MonoBehaviour
                 if (flowing && !stream.gameObject.activeSelf) speaker.PlayOneShot(fillSound,.6f);
                 stream.gameObject.SetActive(flowing);
                 SetLevel(level*2*InitialFraction);
-                if (reaction is NeutralisationEffect && flowing) Meter.SetLiquidColor(LabMeasurements.UniversalIndicator(0));
+                if (reaction && flowing) reaction.OnFilling();
                 float amount = bench.beaker.Capacity*InitialFraction*level - bench.beaker.CurrentAmount;
                 if (amount > 0) bench.beaker.AddChemical(manager.CurrentExperiment.targetChemical,amount);
                 if (elapsed < 2.78f) break;
                 Current = Phase.Ready;
-                if (reaction is NeutralisationEffect acid) acid.Prime();
+                if (reaction) reaction.Prime();
                 cabinet.RequestTool();
                 manager.StartExperiment();
                 break;

@@ -9,6 +9,8 @@ public abstract class ExperimentEffect : MonoBehaviour
     public virtual string ReplayTitle => null;
     public virtual string ReplayDescription => null;
     public abstract void Initialize();
+    public virtual void OnFilling() { }
+    public virtual void Prime() { }
     public abstract void Play(bool showAlternative, Vector3? start = null);
     public abstract void Stop();
 }

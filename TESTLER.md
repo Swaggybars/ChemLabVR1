@@ -173,6 +173,25 @@ Değerler simülasyon çıktısıdır. Renk, sanal indikatörü temsil eder. Ç�
 
 Unity 6000.6.0f1 üzerinden `BenchRun.Run` komutu, XR başlatması kapalıyken Meta kavrama olaylarını ve kontrolcü seçimlerini yazılımla üretir. EXP002 bir tur, EXP001 iki tur çalıştırılır. Gerçek gözlükte ve Air Link üzerinden bu sürüm için kontrol bekleniyor. Özellikle raf erişimini, eldivenlerin bileğe oturmasını, el takibinden kontrolcüye geçişi, renkleri ve iki gözde yazı okunabilirliğini kontrol et. APK üretilmedi.
 
+## 20 Aralık 2026 · EXP003 Hidrojen peroksitin parçalanması
+
+Unity Play Mode testinde kontrol beheri hedef kabul edilmedi. Duraklatma sırasında sıcaklık göstergesi, oksijen yüzdesi ve kabarcıklar sabit kaldı. Gözlem sonunda model sağ beher için %92,55 ve 53,1 °C, kontrol için yaklaşık %0 ve 25,0 °C gösterdi. Yeniden oynatma ikinci bir deney sonucu üretmedi. Bu kontroller yazılımla oluşturulan Meta olaylarıyla yapıldı. Fiziksel kontrolcü, gerçek el takibi, stereo görünüm ve ses düzeyi gözlükte ayrıca kontrol edilecek.
+
+**Air Link kontrolü** — Deney seçim ekranından Hidrojen Peroksit'i aç. Güvenlik özetini incele, ekipmanları tak ve tahminini seç. Boş beheri ışıklı tabana oturtup dolumu başlat. Solda eş kontrol örneği belirmeli. İkinci raftan sarı spatülü tut. Ucunu önce kontrol beherine yaklaştır. Hedef onayı yalnızca sağdaki deney beherinde görünmeli. Halkada bıraktıktan sonra tanelerin düşüşünü, kabarcıkların kaynağını ve iki beherdeki farkı izle. **Duraklat** ile anı dondur. Sıcaklık, oksijen yüzdesi ve kabarcıklar sabit kalmalı. **Sürdür** ile devam et. Sonuç ekranından yeniden izle ve baştan başlat.
+
+| Beklenen gözlem | Modelin yorumu |
+|---|---|
+| Solda 25 °C civarında kalan, görünür kabarcığı olmayan kontrol | Aynı başlangıç miktarında, katalizörsüz ayrışma bu kısa gözlem aralığında çok yavaştır. |
+| Sağda siyah MnO₂ taneleri ve O₂ kabarcıkları | Katı katalizörün yüzeyinde gaz çıkışı belirginleşir. Taneler dipte kalır. |
+| O₂ yüzdesi artarken gaz çıkışının yavaşlaması | Yüzde, tam ayrışmada oluşabilecek toplam oksijenin o ana kadar oluşan payıdır. Kabarcık sayısı gaz miktarını ölçmez. |
+| Sıcaklık artışı | Ayrışma ekzotermiktir. Isı üretimi azaldığında çevreye kayıp baskın hâle gelebilir. |
+
+**Model sınırları** — 2 H₂O₂ → 2 H₂O + O₂. İki örnekte de sanal %6 çözelti ve 25 °C başlangıç kabul edilir. `PeroxideEffect.Model` birinci dereceden iki örnek hız eğrisi kullanır. Hız ve ısı kaybı katsayıları sınıf içi görselleştirme için seçildi. Yaklaşık 98 kJ/mol ısı açığa çıktığı, çözeltinin suya yakın ısı kapasitesine sahip olduğu ve ortamla ısı alışverişinin sıcaklık farkıyla orantılı olduğu varsayılır. Denklemdeki katsayılar gereği katalizör tam ayrışmada elde edilebilecek O₂ miktarını değiştirmez. Ekran süresi ve sayılar deneysel veri olarak kullanılamaz.
+
+**Kaynaklar** — [Washington Üniversitesi gösterimi](https://chem.washington.edu/lecture-demos/decomposition-h2o2-mno2), [Utah State Üniversitesi enerji bilgisi](https://mae-nas.eng.usu.edu/Peroxide_Web_Page/chapter_1.html), [%6 çözelti güvenlik bilgi formu](https://sds.aquaphoenixsci.com/SDS/Hydrogen%20Peroxide%206%20Solution%20Stabilized%20%28S25361%29_GHSUnitedStatesSDS_en_2020-08-11.pdf), [MnO₂ ürün bilgisi](https://www.sigmaaldrich.com/US/en/product/aldrich/529664), [oksijenin yanmaya etkisi](https://www.linde-gas.com/products-and-services/gases/oxygen), [USC kimyasal güvenlik rehberi](https://ehs.usc.edu/research/lab/time-sensitive-chemicals/other-time-sensitive-chemicals/).
+
+Oksitleyici simgesi açığa çıkan oksijeni ifade eder. Depolama matrisinin girdileri yalnız başlangıç maddeleridir. Katalizörün peroksitle teması ayrışmayı hızlandırdığı için genel matris sonucunun önüne ayrı depolama uyarısı geçer.
+
 ## Kabul kontrolü
 
 Her aday sürümde simülatör ve gerçek cihaz için ayrı satır aç. Bir testin geçmediği noktada hata ve tekrar adımlarını yaz. Temel cihaz testinden geçen ama deney içermeyen APK, senaryo doğrulaması sayılmaz.
@@ -207,7 +226,7 @@ Başarılı tur oranı = tamamlanıp sıfırlanan tur / başlatılan geçerli tu
 | Deney | Eklenen veriler | Yeni sahne | Yeni sınıf | Değişen mevcut kod | Süre ve gerekçe |
 |---|---|---|---|---|---|
 | EXP002 | HCl, NaOH, nötrleşme | Hayır | NeutralisationEffect, LabMeasurements, WearableKit, SafetyBoard, LabProps | Rehber, dolap bağlantısı, çözelti hacmi, tehlike sınıfları | Süre ölçülmedi. Ortak güvenlik ve ölçüm eklendi. |
-| EXP003 | — | — | — | — | — |
+| EXP003 | H₂O₂, MnO₂, parçalanma | Hayır | PeroxideEffect, OxygenBubbles | Deney seçimi, ölçüm, dolum, gözlem ve güvenlik | Süre ölçülmedi. İki beher, kabarcıklar ve duraklatma eklendi. |
 
 ## Aksaklık kararları
 

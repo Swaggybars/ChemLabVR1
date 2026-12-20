@@ -23,7 +23,7 @@ public class ExperimentData : ScriptableObject
     [Header("Simulation")]
     public ChemicalData reagent;
     public ChemicalData targetChemical;
-    public enum ReactionEffect { None, Bubbles, SodiumWater, Neutralisation }
+    public enum ReactionEffect { None, Bubbles, SodiumWater, Neutralisation, Peroxide }
     public ReactionEffect effect;
     public ChemicalData.Hazard additionalHazards;
     [Header("Guided session")]

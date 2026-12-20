@@ -48,8 +48,6 @@ public sealed class NeutralisationEffect : ExperimentEffect
         Cylinder(barrel,paint.White,.077f,.033f,.018f);
         Cylinder(barrel,paint.White,.104f,.011f,.038f);
         for (int i=0; i<6; i++) Cylinder(barrel,paint.Mint,-.04f+i*.018f,.048f,.002f);
-        foreach(var text in GetComponentsInChildren<TMPro.TMP_Text>(true))
-            if (text.text=="H₂O") text.text="HCl";
         mounted = Instantiate(barrel,transform,false);
         mounted.rotation = Quaternion.Euler(90,0,0);
         mounted.position = station.dock.position + Vector3.up*.306f;
@@ -69,7 +67,9 @@ public sealed class NeutralisationEffect : ExperimentEffect
             .localRotation = Quaternion.Euler(90,0,0);
     }
 
-    public void Prime()
+    public override void OnFilling() => meter.SetLiquidColor(LabMeasurements.UniversalIndicator(0));
+
+    public override void Prime()
     {
         var reading = Calculate(0);
         meter.Read(reading.ph,reading.temperature,LabMeasurements.UniversalIndicator(reading.ph));

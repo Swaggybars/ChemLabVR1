@@ -38,6 +38,8 @@ public static class StorageGuide
             '!' => "Matris (!) ek önlem gerektiriyor.",
             _ => "Matris bu eşleşmeyi kapsamıyor."
         };
+        if (Pair(Family.Peroxide, Family.ManganeseDioxide))
+            return "AYRI DEPOLA • " + rule + " MnO₂, peroksitin ayrışmasını hızlandırır. Oksitleyici işareti açığa çıkan O₂ içindir.";
         if (Pair(Family.Acid, Family.Base))
             return "AYRI DEPOLA • " + rule + " Ancak asit ve baz temas ederse ısı açığa çıkar. Özel uyumsuzluk önceliklidir.";
         return rule + " Güvenlik bilgi formlarını kontrol etmeden birlikte depolama.";
@@ -113,7 +115,9 @@ public sealed class SafetyBoard
             icon.rectTransform.anchoredPosition = new Vector2(484 - count%3*84, 158 - count/3*84);
             hazards += (count++ == 0 ? "" : " + ") + names[i];
         }
-        lab.caption.text = a.chemicalFormula + " / " + b.chemicalFormula + "     " + hazards;
+        lab.caption.text = data.effect == ExperimentData.ReactionEffect.Peroxide
+            ? "Tahriş • Sağlık riski • Oksitleyici gaz"
+            : a.chemicalFormula + " / " + b.chemicalFormula + "     " + hazards;
         lab.copy.rectTransform.sizeDelta = new Vector2(800,182);
         lab.copy.rectTransform.anchoredPosition = new Vector2(-122,-22);
         lab.copy.text = StorageGuide.Describe(a,b);
