@@ -1,5 +1,6 @@
 using Oculus.Interaction;
 using UnityEngine;
+using Kind = ExperimentData.ReactionEffect;
 
 // Only the VR station handles equipment preparation. The data preview stays independent.
 public sealed class ExperimentStation : MonoBehaviour
@@ -15,7 +16,8 @@ public sealed class ExperimentStation : MonoBehaviour
     public AudioClip slideSound, fillSound, clickSound;
 
     public LabMeasurements Meter { get; private set; }
-    public float InitialFraction => reaction is NeutralisationEffect ? .3f : .5f;
+    public float InitialFraction => reaction ? reaction.InitialFraction : .5f;
+    private bool Enclosed => manager.CurrentExperiment.Enclosed;
 
     private GuidedBench bench;
     private ExperimentManager manager;
@@ -34,18 +36,25 @@ public sealed class ExperimentStation : MonoBehaviour
         bench = view;
         manager = flow;
         var data = flow.CurrentExperiment;
-        if (data.effect == ExperimentData.ReactionEffect.Neutralisation ||
-            data.effect == ExperimentData.ReactionEffect.Peroxide)
+        if (data.effect is not (Kind.None or Kind.Bubbles or Kind.SodiumWater))
         {
             // The second tool bay reuses the Meta hand/controller setup of the tongs.
             var bay = System.Array.Find(cabinet.stock, x => x.id == "tongs");
             bay.id = data.toolId;
-            bay.label = data.reagent.chemicalFormula;
-            if (data.effect == ExperimentData.ReactionEffect.Peroxide)
-                gameObject.AddComponent<PeroxideEffect>();
-            else gameObject.AddComponent<NeutralisationEffect>();
+            bay.label = string.IsNullOrWhiteSpace(data.toolLabel) ? data.reagent.chemicalFormula : data.toolLabel;
+            switch (data.effect)
+            {
+                case Kind.Neutralisation: gameObject.AddComponent<NeutralisationEffect>(); break;
+                case Kind.Peroxide: gameObject.AddComponent<PeroxideEffect>(); break;
+                case Kind.DryIce: gameObject.AddComponent<DryIceEffect>(); break;
+                case Kind.Copper: gameObject.AddComponent<CopperEffect>(); break;
+                case Kind.Sugar: gameObject.AddComponent<SugarEffect>(); break;
+                case Kind.Pressure: gameObject.AddComponent<PressureEffect>(); break;
+                case Kind.Thermite: gameObject.AddComponent<ThermiteEffect>(); break;
+            }
+            if (Enclosed) spout.gameObject.SetActive(false);
             foreach (var text in GetComponentsInChildren<TMPro.TMP_Text>(true))
-                if (text.text == "H₂O") text.text = data.targetChemical.chemicalFormula;
+                if (text.text == "H₂O") text.text = Enclosed ? "VR" : data.effect == Kind.Pressure ? "SİRKE" : data.targetChemical.chemicalFormula;
             // Clear serialized sodium-only visuals before the shared station is displayed.
             var sodium = GetComponentInChildren<SodiumReaction>(true);
             if (sodium) sodium.Initialize();
@@ -121,7 +130,7 @@ public sealed class ExperimentStation : MonoBehaviour
         elapsed = 0;
         Current = Phase.Opening;
         bench.caption.text = "1 / 5    MALZEME DOLABI";
-        bench.copy.text = "Sağındaki dolap açılıyor. Listendeki kabı bul.";
+        bench.copy.text = "Sağındaki dolap açılıyor. Listendeki ilk malzemeyi bul.";
         bench.action.gameObject.SetActive(false);
         bench.reset.gameObject.SetActive(true);
     }
@@ -132,7 +141,7 @@ public sealed class ExperimentStation : MonoBehaviour
         Current = Phase.Filling;
         elapsed = 0;
         bench.action.gameObject.SetActive(false);
-        bench.copy.text = "Dolum başladı. Kaptaki sıvı seviyesini izle.";
+        bench.copy.text = Enclosed ? "Kapalı gösterim hazırlanıyor. Gözlem alanını izle." : "Dolum başladı. Kaptaki sıvı seviyesini izle.";
     }
 
     public void Tick()
@@ -150,7 +159,7 @@ public sealed class ExperimentStation : MonoBehaviour
                     padLight.SetActive(true);
                     cabinet.RequestVessel();
                     bench.ShowShelf();
-                    bench.copy.text = "Listendeki kabı kavra ve soldaki ışıklı tabana dik bırak.";
+                    bench.copy.text = "İlk malzemeyi kavra ve soldaki ışıklı tabana dik bırak.";
                 }
                 break;
             case Phase.Place:
@@ -159,7 +168,7 @@ public sealed class ExperimentStation : MonoBehaviour
                 {
                     returnPending = false;
                     vessel.ReturnHome();
-                    bench.copy.text = "Kap dolaba döndü. Tabanın ortasına dik olarak bırakmayı dene.";
+                    bench.copy.text = "Malzeme dolaba döndü. Tabanın ortasına dik olarak bırakmayı dene.";
                 }
                 if (!dockPending) break;
                 dockPending = false;
@@ -168,9 +177,9 @@ public sealed class ExperimentStation : MonoBehaviour
                 padLight.SetActive(false);
                 speaker.PlayOneShot(clickSound,.36f);
                 Current = Phase.Docked;
-                bench.caption.text = "2 / 5    DOLUM   /   " + manager.CurrentExperiment.targetChemical.chemicalName;
-                bench.copy.text = "Kap yerine oturdu. Doldur düğmesiyle istasyonu çalıştır.";
-                bench.actionLabel.text = "Doldur";
+                bench.caption.text = Enclosed ? "2 / 5    KAPALI GÖSTERİM" : "2 / 5    DOLUM   /   " + manager.CurrentExperiment.targetChemical.chemicalName;
+                bench.copy.text = Enclosed ? "Hazne yerine oturdu. Sanal sistemi etkinleştir." : "Kap yerine oturdu. Doldur düğmesiyle istasyonu çalıştır.";
+                bench.actionLabel.text = Enclosed ? "Etkinleştir" : "Doldur";
                 bench.action.gameObject.SetActive(true);
                 break;
             case Phase.Filling:
@@ -178,9 +187,9 @@ public sealed class ExperimentStation : MonoBehaviour
                 spout.localPosition = parked + Vector3.back * (.15f * move);
                 float level = Mathf.Clamp01((elapsed-.42f)/1.85f);
                 bool flowing = level > 0 && level < 1;
-                if (flowing && !stream.gameObject.activeSelf) speaker.PlayOneShot(fillSound,.6f);
-                stream.gameObject.SetActive(flowing);
-                SetLevel(level*2*InitialFraction);
+                if (!Enclosed && flowing && !stream.gameObject.activeSelf) speaker.PlayOneShot(fillSound,.6f);
+                stream.gameObject.SetActive(!Enclosed && flowing);
+                SetLevel(Enclosed ? 0 : level*2*InitialFraction);
                 if (reaction && flowing) reaction.OnFilling();
                 float amount = bench.beaker.Capacity*InitialFraction*level - bench.beaker.CurrentAmount;
                 if (amount > 0) bench.beaker.AddChemical(manager.CurrentExperiment.targetChemical,amount);
@@ -217,6 +226,7 @@ public sealed class ExperimentStation : MonoBehaviour
         if (!accepted) return;
         tip.gameObject.SetActive(false);
         cabinet.Lock();
+        if (manager.CurrentExperiment.effect is Kind.DryIce or Kind.Copper or Kind.Sugar or Kind.Pressure or Kind.Thermite) bench.token.gameObject.SetActive(false);
         if (reaction) reaction.Play(false,detached);
     }
 

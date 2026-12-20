@@ -78,6 +78,7 @@ public static class BenchRun
         void CheckTracking(string message, string stack, LogType type)
         {
             if (type == LogType.Exception || type == LogType.Assert || type == LogType.Error ||
+                message.StartsWith("The character with Unicode value") ||
                 (message.Contains("HandAnchor") && message.Contains("NaN")))
                 result = 1;
         }
@@ -134,11 +135,34 @@ public static class BenchRun
         Scene("MainMenu");
         GameObject.Find("Deneyleri keşfet").GetComponent<Button>().onClick.Invoke();
         yield return new WaitForSeconds(.35f);
-        foreach (int scenario in new[]{3,2,1})
+        int failures=0;
+        // Preserve pointer ordering while speeding up only the editor's simulated clock.
+        if (Array.Exists(Environment.GetCommandLineArgs(), a=>a=="-benchFast")) Time.timeScale=2f;
+        foreach (int scenario in new[]{4,5,6,7,8,3,2,1})
         {
             var run = RunScenario(scenario);
-            while(run.MoveNext()) yield return run.Current;
+            bool failed=false;
+            while (true)
+            {
+                try { if (!run.MoveNext()) break; }
+                catch (Exception e)
+                {
+                    Debug.LogError($"EXP00{scenario} FAILED {e}");
+                    failed=true;
+                    failures++;
+                    break;
+                }
+                yield return run.Current;
+            }
+            if (!failed) Debug.Log($"EXP00{scenario} PASS");
+            else
+            {
+                SceneManager.LoadScene("ScenarioSelection");
+                yield return new WaitForSeconds(.6f);
+            }
         }
+        Time.timeScale=1;
+        if (failures!=0) throw new Exception("Failed scenarios: "+failures);
     }
 
     static IEnumerator RunScenario(int scenario)
@@ -147,7 +171,9 @@ public static class BenchRun
         bool peroxide = scenario==3;
         var pick=Object.FindAnyObjectByType<ExperimentSelectionManager>();
         for(int i=1;i<scenario;i++) pick.next.onClick.Invoke();
-        if(pick.title.text!=(peroxide ? "Hidrojen Peroksit" : acid ? "Asit ve Baz" : "Sodyum ve Su")) throw new Exception("selection data");
+        string[] titles = { "Sodyum ve Su","Asit ve Baz","Hidrojen Peroksit","Kuru Buz","Bakır ve Nitrik Asit",
+                            "Şekerin Karbonlaşması","CO₂ ve Basınç","Termit" };
+        if (pick.title.text!=titles[scenario-1]) throw new Exception("selection data: "+pick.title.text);
         pick.enter.onClick.Invoke();
         yield return new WaitForSeconds(.55f);
         Scene("Laboratory Scene");
@@ -155,6 +181,8 @@ public static class BenchRun
             throw new Exception("Laboratory requires regular controller tracking without a late pose write.");
         var lab=Object.FindAnyObjectByType<GuidedBench>();
         var manager=lab.GetComponent<ExperimentManager>();
+        var data = manager.CurrentExperiment;
+        if(data.experimentID!=$"EXP00{scenario}") throw new Exception("Selection not transferred");
         int reactions=0;
         manager.ReactionRequested+=_=>reactions++;
         var effect = lab.GetComponentInChildren<SodiumReaction>(true);
@@ -167,9 +195,12 @@ public static class BenchRun
             panel.TestPointer(ray,true,1);
         }
         var items = Object.FindObjectsByType<BenchItemReturn>();
-        var bench=Drop(items);
-        while(bench.MoveNext())yield return bench.Current;
-        Debug.Log("DROP PASS");
+        if (scenario==1 || scenario==4)
+        {
+            var bench=Drop(items);
+            while(bench.MoveNext())yield return bench.Current;
+            Debug.Log("DROP PASS");
+        }
         var token=lab.token;
         var station=lab.GetComponent<ExperimentStation>();
         var vessel=lab.beaker.GetComponent<Grabbable>();
@@ -212,11 +243,11 @@ public static class BenchRun
             if(manager.CurrentStep != ExperimentManager.Step.Prediction) throw new Exception("Prediction");
             yield return null;
             Shot("Prediction",lab);
-            SelectOption(peroxide ? 1 : acid ? 2 : turn==1 ? 0 : 1);
-            if(manager.CurrentStep != ExperimentManager.Step.Materials || manager.PredictedCorrectly != (peroxide || acid || turn==2))
+            SelectOption(scenario==1 && turn==1 ? 0 : data.prediction.correct);
+            if(manager.CurrentStep != ExperimentManager.Step.Materials || manager.PredictedCorrectly != (scenario!=1 || turn==2))
                 throw new Exception("Materials");
             yield return null;
-            Shot("Kit",lab);
+            Shot("Kit"+scenario,lab);
             lab.action.onClick.Invoke();
             yield return new WaitForSeconds(1.1f);
             if (station.Current != ExperimentStation.Phase.Place) throw new Exception("Open cabinet");
@@ -274,8 +305,8 @@ public static class BenchRun
                 throw new Exception("Dock "+station.Current+" "+vessel.transform.position+" dock "+station.dock.position);
             lab.action.onClick.Invoke();
             yield return new WaitForSeconds(1.2f);
-            if (!station.stream.gameObject.activeSelf || lab.beaker.IsEmpty ||
-                lab.beaker.CurrentAmount>=lab.beaker.Capacity*.5f) throw new Exception("Fill animation");
+            if (station.stream.gameObject.activeSelf==data.Enclosed || lab.beaker.IsEmpty ||
+                lab.beaker.CurrentAmount>=lab.beaker.Capacity*station.InitialFraction) throw new Exception("Fill animation");
             Debug.Log("FILL PASS");
             yield return new WaitForSeconds(2);
             if (station.Current!=ExperimentStation.Phase.Ready || !Mathf.Approximately(lab.beaker.CurrentAmount,lab.beaker.Capacity*station.InitialFraction))
@@ -285,7 +316,7 @@ public static class BenchRun
             if (!g.gameObject.activeInHierarchy || !vessel.gameObject.activeInHierarchy) throw new Exception("Shelf 2");
             CheckGrab(g,true);
             yield return null;
-            Shot(peroxide ? "Spatula" : acid ? "Cartridge" : "ShelfB",lab,true);
+            Shot(scenario>=4 ? "Tool"+scenario : peroxide ? "Spatula" : acid ? "Cartridge" : "ShelfB",lab,true);
             Pick();
             Send(PointerEventType.Move,origin);
             yield return null;
@@ -308,7 +339,17 @@ public static class BenchRun
             Debug.Log("DROPPING "+token.transform.position+" at "+lab.marker.position);
             LetGo(point);
             yield return new WaitForSeconds(.35f);
-            if (peroxide)
+            if (scenario>=4)
+            {
+                if(!station.Playing || manager.CurrentStep!=ExperimentManager.Step.Observe || reactions!=1)
+                    throw new Exception("Observation did not start");
+                lab.action.onClick.Invoke();
+                if (manager.CurrentStep!=ExperimentManager.Step.Observe) throw new Exception("Early advance");
+                var visual=CheckVisual(lab,station,scenario);
+                while(visual.MoveNext()) yield return visual.Current;
+                if (station.Playing || !lab.action.interactable) throw new Exception("Observation stuck");
+            }
+            else if (peroxide)
             {
                 var reaction = station.reaction as PeroxideEffect;
                 if (!reaction || !reaction.Comparing || !station.Playing || reactions!=1 ||
@@ -381,8 +422,8 @@ public static class BenchRun
             if(manager.CurrentStep!=ExperimentManager.Step.Assessment)throw new Exception("question");
             yield return null;
             Shot("Question",lab);
-            SelectOption(peroxide ? 0 : acid ? 1 : turn==1 ? 2 : 0);
-            if(manager.CurrentStep!=ExperimentManager.Step.Feedback || manager.AnsweredCorrectly != (peroxide || acid || turn==2))
+            SelectOption(scenario==1 && turn==1 ? 2 : data.assessment.correct);
+            if(manager.CurrentStep!=ExperimentManager.Step.Feedback || manager.AnsweredCorrectly != (scenario!=1 || turn==2))
                 throw new Exception("feedback");
             lab.copy.ForceMeshUpdate();
             if(lab.copy.isTextOverflowing)throw new Exception("Feedback overflow");
@@ -395,6 +436,17 @@ public static class BenchRun
             Debug.Log("RESULT PASS");
             yield return null;
             if (acid) Shot("AcidResult",lab);
+            if (scenario>=4)
+            {
+                Shot("Result"+scenario,lab);
+                if (!station.HasReplay) throw new Exception("Missing replay");
+                lab.reset.onClick.Invoke();
+                yield return new WaitForSeconds(.6f);
+                if (!station.Playing || reactions!=1) throw new Exception("Replay start");
+                yield return new WaitForSeconds(scenario==7 ? 14.3f : 10.7f);
+                if (station.Playing || reactions!=1 || manager.CurrentStep!=ExperimentManager.Step.Results ||
+                    !lab.action.gameObject.activeSelf) throw new Exception("Replay end");
+            }
             if (peroxide)
             {
                 Shot("PeroxideResult",lab);
@@ -443,11 +495,50 @@ public static class BenchRun
         Scene("ScenarioSelection");
     }
 
+    static IEnumerator CheckVisual(GuidedBench lab, ExperimentStation station, int scenario)
+    {
+        if (station.reaction is PressureEffect pressure)
+        {
+            for(int i=0;i<3;i++)
+            {
+                yield return new WaitForSeconds(PressureEffect.Duration+.18f);
+                Shot("MeterPressure"+i,lab,true);
+                if (pressure.Mode!=i || pressure.Playing || pressure.BalloonVisible!=(i==1) ||
+                    (i==0 && pressure.PressureRatio!=1) || (i==1 && pressure.VolumeRatio<=1.4f) ||
+                    (i==2 && (pressure.PressureRatio<1.5f || pressure.VolumeRatio!=1))) throw new Exception("Gas model "+i);
+                if (i<2) lab.action.onClick.Invoke();
+            }
+            yield break;
+        }
+        yield return new WaitForSeconds(2.2f);
+        Shot("MeterPhase"+scenario,lab,true);
+        Shot("PanelPhase"+scenario,lab);
+        switch(station.reaction)
+        {
+            case DryIceEffect ice when ice.MistCount<=0 || ice.SolidFraction>=1: throw new Exception("Dry ice");
+            case CopperEffect copper when !copper.HoodClosed || copper.GasIntensity<=0: throw new Exception("Hood");
+            case SugarEffect sugar when !sugar.Enclosed: throw new Exception("Enclosure");
+            case ThermiteEffect screen when !screen.MonitorVisible || screen.HeatFraction<=0: throw new Exception("Monitor");
+        }
+        yield return new WaitForSeconds(5.1f);
+        Shot("MeterLate"+scenario,lab,true);
+        if (scenario==8) Shot("PanelLate8",lab);
+        yield return new WaitForSeconds(3);
+        switch(station.reaction)
+        {
+            case DryIceEffect ice when ice.SolidFraction>.01f || station.Meter.Temperature>=25: throw new Exception("Sublimation");
+            case CopperEffect copper when copper.GasIntensity>.01f || copper.MetalFraction>.01f ||
+                station.Meter.Indicator.b<.8f: throw new Exception("Copper products");
+            case SugarEffect sugar when sugar.Expansion<.98f || sugar.Charring<.98f: throw new Exception("Sugar product");
+        }
+    }
+
     static IEnumerator Equip(GuidedBench lab)
     {
         var flow = lab.GetComponent<ExperimentManager>();
         var kit = lab.GetComponent<WearableKit>();
-        if (flow.CurrentStep!=ExperimentManager.Step.Briefing || !lab.copy.text.Contains("AYRI DEPOLA"))
+        string rule = flow.CurrentExperiment.effect==ExperimentData.ReactionEffect.Thermite ? "UZAKTAN İZLE" : "AYRI DEPOLA";
+        if (flow.CurrentStep!=ExperimentManager.Step.Briefing || !lab.copy.text.Contains(rule))
             throw new Exception("Briefing");
         yield return null;
         Shot("Brief"+flow.CurrentExperiment.experimentID,lab);

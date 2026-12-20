@@ -10,6 +10,7 @@ public sealed class LabMeasurements : MonoBehaviour
     public Color Indicator { get; private set; }
     public bool Visible => display.gameObject.activeSelf;
     Transform display, bulb, cursor, gasBar, scale;
+    float gaugeMin = 20, gaugeMax = 70;
     public float OxygenFraction { get; private set; }
     TMP_Text title, phValue, tempValue;
     Renderer liquid;
@@ -83,34 +84,48 @@ public sealed class LabMeasurements : MonoBehaviour
     // Fraction of the oxygen obtainable at full conversion, not the oxygen content of air.
     public void ConfigureOxygen(Transform dock, LabProps p)
     {
-        scale.gameObject.SetActive(false);
+        ConfigureGauge("MnO₂  •  MODEL",20,70);
         display.position = dock.position + new Vector3(-.16f,.215f,.155f);
         display.rotation = Quaternion.Euler(30,-30,0);
-        title.text = "MnO₂  •  MODEL";
         var stand = Group(transform,"Ölçüm standı",display.position+new Vector3(0,-.12f,.021f));
         Part(stand,p.Navy,Vector3.zero,new(.026f,.24f,.022f));
         Part(stand,p.Steel,new(0,-.114f,0),new(.113f,.012f,.089f));
         stand.SetParent(display,true);
+    }
+
+    public void ConfigureGauge(string title, float minimum, float maximum)
+    {
+        scale.gameObject.SetActive(false);
+        this.title.text = title;
+        gaugeMin = minimum;
+        gaugeMax = maximum;
+        if (gasBar) return;
+        var p = GetComponent<LabProps>();
         Part(display,p.Steel,new(0,-.007f,-.012f),new(.18f,.01f,.002f));
         gasBar = Part(display,p.Mint,Vector3.zero,Vector3.one);
     }
 
     public void ReadOxygen(float fraction, float temperature)
     {
-        display.gameObject.SetActive(true);
         OxygenFraction = Mathf.Clamp01(fraction);
-        float width = OxygenFraction*.18f;
+        ReadGauge($"O₂   %{100*OxygenFraction:F1}",OxygenFraction,temperature);
+    }
+
+    public void ReadGauge(string reading, float fraction, float temperature)
+    {
+        display.gameObject.SetActive(true);
+        float width = Mathf.Clamp01(fraction)*.18f;
         gasBar.localScale = new(width,.011f,.003f);
         gasBar.localPosition = new((width-.18f)/2,-.007f,-.014f);
-        phValue.text = $"O₂   %{100*OxygenFraction:F1}";
-        SetTemperature(temperature,70);
+        phValue.text = reading;
+        SetTemperature(temperature,gaugeMax);
     }
 
     void SetTemperature(float temperature, float maximum)
     {
         Temperature = temperature;
         tempValue.text = $"{temperature:F1} °C";
-        float width = .18f*Mathf.InverseLerp(20,maximum,temperature);
+        float width = .18f*Mathf.InverseLerp(gaugeMin,maximum,temperature);
         bulb.localScale = new(width,.005f,.003f);
         bulb.localPosition = new((width-.18f)/2,-.058f,-.014f);
     }

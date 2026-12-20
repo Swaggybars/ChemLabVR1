@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_PrefabAsset: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677cf8ce8d6e23344bd5f9b3192d827f, type: 3}
+  m_Name: Experiment_Pressure
+  m_EditorClassIdentifier: Assembly-CSharp::ExperimentData
+  experimentID: EXP007
+  experimentName: CO₂ ve Basınç
+  description: "Açık sistem, esnek balon ve sabit hacim. Aynı miktarda gaz oluştuğunda basınç nasıl değişir?"
+  theory: "Açığa çıkan CO₂ dışarı kaçabilir, bir balonu genişletebilir veya sabit hacimde basıncı artırabilir."
+  safetyWarning: "Yalnızca VR. Gaz üreten tepkimeleri kapalı kapta deneme."
+  reagent: {fileID: 11400000, guid: 86dfcefa80da47ffba4d126a9464a107, type: 2}
+  targetChemical: {fileID: 11400000, guid: 72c85680b7cb402f9e441548f08ab107, type: 2}
+  effect: 8
+  hazardSummary: "Sıçrama • Kapalı sistemde basınç artışı"
+  storageNote: "AYRI DEPOLA • Bu maddeler için matriste bir sınıf eşleşmesi yok. Asitle bikarbonatın teması CO₂ açığa çıkarır."
+  vesselId: beaker
+  toolId: pressureKey
+  toolLabel: CO₂
+  showSample: 0
+  materials: "Boş beher ve turuncu CO₂ kapsülü. Üç modelde aynı sanal gaz miktarını karşılaştır."
+  prediction:
+    prompt: "Gazın kaçamadığı hangi sistemde basınç daha çok artar?"
+    choices: ["Açık sistem", "Esnek balon", "Sabit hacim"]
+    correct: 2
+    feedback: "Sabit hacimde gaz birikir."
+  assessment:
+    prompt: "Balon şişerken basınç artışının sınırlı kalmasının nedeni nedir?"
+    choices: ["Hacim artar", "CO₂ yok olur", "Gaz katılaşır"]
+    correct: 0
+    feedback: "Esnek duvar genişler ve gaza yer açar."
+  grabInstruction: "İkinci raftaki turuncu kapsülü kavra."
+  releaseInstruction: "Kapsülün beyaz ucunu yeşil halkada bırak. Önce açık sistemi izle."
+  observeInstruction: "Gösterge, basıncın başlangıç basıncına oranını gösterir."
+  equation: "CH₃COOH + NaHCO₃ → CH₃COONa + CO₂ + H₂O"
+  observation: "Açık sistemde gaz kaçtı. Balon genişledi. Sabit hacim modelinde basınç en çok arttı."
+  explanation: "Sıcaklık ve hacim sabitken gaz miktarı arttıkça basınç da artar. Basınç oranları temsili model değerleridir."
+  energyNote: ""

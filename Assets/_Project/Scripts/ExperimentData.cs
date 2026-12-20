@@ -23,12 +23,15 @@ public class ExperimentData : ScriptableObject
     [Header("Simulation")]
     public ChemicalData reagent;
     public ChemicalData targetChemical;
-    public enum ReactionEffect { None, Bubbles, SodiumWater, Neutralisation, Peroxide }
+    public enum ReactionEffect { None, Bubbles, SodiumWater, Neutralisation, Peroxide, DryIce, Copper, Sugar, Pressure, Thermite }
     public ReactionEffect effect;
     public ChemicalData.Hazard additionalHazards;
+    public string hazardSummary;
+    [TextArea] public string storageNote;
+    public bool Enclosed => effect is ReactionEffect.Copper or ReactionEffect.Sugar or ReactionEffect.Thermite;
     [Header("Guided session")]
     public string vesselId;
-    public string toolId;
+    public string toolId, toolLabel;
     public bool showSample;
     public string materials;
     public Question prediction;

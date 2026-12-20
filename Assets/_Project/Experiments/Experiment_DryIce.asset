@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677cf8ce8d6e23344bd5f9b3192d827f, type: 3}
+  m_Name: Experiment_DryIce
+  m_EditorClassIdentifier: Assembly-CSharp::ExperimentData
+  experimentID: EXP004
+  experimentName: Kuru Buz
+  description: "Süblimleşmeyi izle. Beyaz sis ile görünmez karbondioksit gazı arasındaki farkı keşfet."
+  theory: "Kuru buz atmosfer basıncında sıvılaşmadan gaz olur. Isı alışverişini suyun sıcaklığından izle."
+  safetyWarning: "Yalnızca VR. Soğuk yanığı ve CO₂ birikimi riski."
+  hazardSummary: "Soğuk yanığı • Boğulma • Basınç riski"
+  storageNote: "AYRI DEPOLA • Matris bu çifti kapsamaz. Kuru buz iyi havalandırılan alanda, gaz çıkışına izin veren yalıtımlı kapta tutulur. Kapalı kapta basınç artar."
+  reagent: {fileID: 11400000, guid: 22d3e807cfef4bb199a08191a6d67004, type: 2}
+  targetChemical: {fileID: 11400000, guid: 21c258967c653054b8de238c907a2a01, type: 2}
+  effect: 5
+  additionalHazards: 0
+  vesselId: beaker
+  toolId: dryIceTongs
+  showSample: 0
+  materials: "Boş beher ve ucunda beyaz kuru buz olan turkuaz maşa. Su, soldaki istasyonda."
+  prediction:
+    prompt: "Kuru buz süblimleşirken suyun sıcaklığı nasıl değişir?"
+    choices: ["Artar", "Düşer", "Sabit kalır"]
+    correct: 1
+    feedback: "Süblimleşme sudan ısı alır."
+  assessment:
+    prompt: "Beherin üzerinden taşan beyaz sisi görünür kılan nedir?"
+    choices: ["Su damlacıkları", "CO₂ gazı", "Sıvı CO₂"]
+    correct: 0
+    feedback: "CO₂ görünmez. Soğuyan su buharı küçük damlacıklara yoğunlaşır."
+  grabInstruction: "İkinci raftaki maşayı kavra. Ucundaki beyaz katıyı incele."
+  releaseInstruction: "Maşanın ucunu halkanın içine getir. Halka yeşile dönünce bırak."
+  observeInstruction: "Su sıcaklığını ve kalan katı yüzdesini izle. Kabarcıklarla sis arasındaki fark ne?"
+  equation: "CO₂ (katı) → CO₂ (gaz)"
+  observation: "Katı küçüldü, gaz kabarcıkları çıktı ve su soğudu."
+  explanation: "Bu fiziksel hâl değişiminde CO₂ ısı aldı. Beyaz sis, su buharının yoğunlaşmasıyla oluştu."
+  energyNote: "Hızlandırılmış modelde süblimleşme entalpisi yaklaşık +25,2 kJ/mol."

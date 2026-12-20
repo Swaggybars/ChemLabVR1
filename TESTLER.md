@@ -192,6 +192,32 @@ Unity Play Mode testinde kontrol beheri hedef kabul edilmedi. Duraklatma sıras�
 
 Oksitleyici simgesi açığa çıkan oksijeni ifade eder. Depolama matrisinin girdileri yalnız başlangıç maddeleridir. Katalizörün peroksitle teması ayrışmayı hızlandırdığı için genel matris sonucunun önüne ayrı depolama uyarısı geçer.
 
+## 20 Aralık 2026 · EXP004–008 ve sekiz senaryonun ortak testi
+
+**Son çalıştırma geçti.** `Library/CommonBench13.log` içinde EXP001–008 için ayrı ayrı `PASS` ve test sonunda `LAB E2E RESULT 0` kaydedildi. Yeni deneylerde sıcaklık düşüşü, çeker ocak ve gaz, kararma ve büyüme, üç basınç durumu ve uzaktan izleme ekranı kontrol edildi. Bu sonuç fiziksel VR donanımında alınmadı.
+
+Unity 6000.6.0f1 Play Mode içinde `BenchRun.Run` ana menüden başlayarak her deneyi seçer. İsteğe bağlı `-benchFast` yalnızca otomatik testte oyun saatini iki kat hızlandırır. `-benchShots` ekran görüntülerini Library klasörüne yazar. Test, ekipman ve nesne kavrama olaylarını yazılımla oluşturur. Her senaryoda kimlik aktarımını, tahmin ve değerlendirmeyi, hatalı bırakmayı, doğru hedefi, sonuç ekranını ve sıfırlamayı kontrol eder. Yeni deneylerde tekrar oynatma aynı oturumda ikinci bir sonuç oluşturmamalı.
+
+| Deney | Model neyi gösteriyor? | Gözlükte kontrol |
+|---|---|---|
+| EXP004 | Isı alan kuru buz küçülür. Görünür sis, soğuyan havada yoğunlaşan su damlacıklarını temsil eder. Sıcaklık değişimi yaklaşık bir enerji bilançosuna dayanır. | Maşanın ucundaki örneği ve beyaz sisi ayırt et. Sis taşarken su sıcaklığı okunmalı. |
+| EXP005 | Kapalı sanal çeker ocakta bakır azalır, çözeltinin rengi değişir. Gazın yayılması ve emişi nitel olarak canlandırılır. | Cu kumandasını kabinin üstündeki hedefe götür. İki göstergeyi ve gazı birlikte görebilmelisin. |
+| EXP006 | Kararma ve gözenekli sütunun büyümesi ayrı aşamalardır. Denklem su kaybını sadeleştirir. Gerçek kalıntı saf karbon değildir. | Kumandayı kullanırken kabin ve hedef birbirini örtmemeli. Sonuçtaki sakkaroz formülünü oku. |
+| EXP007 | Açık sistem, esnek balon ve sabit hacim aynı sanal gaz üretimiyle karşılaştırılır. Modelde sıcaklık sabit, basınç ve hacimler başlangıç değerlerine göre bağıl alınır. | Balonu gör ve Sabit hacim ile ilerle. İbreyle sayısal değeri karşılaştır. Tekrar oynatmada üç aşama otomatik ilerlemeli. |
+| EXP008 | Öğrenci yalnız izleme modülü ve kumanda kullanır. Parlaklık sınırlandırılır. Işık ve soğuma farklı sürelerde gösterilir. | Başını çevirmeden paneldeki görüntü, metin ve ısı çubuğu birlikte görülebilmeli. Tekrardan sonra panel eski düzenine dönmeli. |
+
+EXP007'de başlangıç basıncı 1,00 kabul edilir. Açık sistemde ortam basıncı korunur. Esnek sistemde temsili son oran 1,04'tür. Sabit hacim modelinde 1,55'tir. Bunlar sınıf içi karşılaştırma için seçilmiş boyutsuz değerlerdir. Gerçek kap dayanımı, balon esnekliği veya güvenli çalışma basıncı hesaplanmaz. EXP005, EXP006 ve EXP008'de gerçek kimyasal işlemin yerini kapalı sanal gösterim alır.
+
+### Bilimsel dayanaklar
+
+- EXP004 için [Rutgers sis açıklaması](https://chem.rutgers.edu/cldf-demos/1029-cldf-demo-fog-formation), [NIST faz verileri](https://webbook.nist.gov/cgi/cbook.cgi?ID=C124389&Mask=8004) ve [ECU güvenlik rehberi](https://oehs.ecu.edu/chemical-hygiene/lab-safety/lab-safety-resource-index/dry-ice/)
+- EXP005 için [Wisconsin Üniversitesi](https://www2.chem.wisc.edu/deptfiles/genchem/demonstrations/Gen_Chem_Pages/04chemrxnpage/nitric_acid_acts_on_copper.htm) ve [NIOSH azot dioksit bilgisi](https://www.cdc.gov/niosh/npg/npgd0454.html)
+- EXP006 için [Illinois Üniversitesi](https://www.chemdemoroom.web.illinois.edu/demos/dehydration-of-sucrose.pdf)
+- EXP007 için [American Chemical Society](https://pubs.acs.org/doi/10.1021/ed074p1328A) ve [Penn State gaz yasaları](https://courses.ems.psu.edu/meteo300/node/644)
+- EXP008 için [Stanford Üniversitesi gözlem görseli](https://chemistry.stanford.edu/news/chemistry-pictures-unleashing-power-thermite)
+
+Otomatik testten ayrı olarak Air Link ve Quest 3 denemeleri bekliyor. Ses seviyeleri, iki gözde efektler, gerçek el takibi, kontrolcü erişimi ve cihaz performansı gözlükte doğrulanacak. Bu çalışma sırasında APK üretilmedi.
+
 ## Kabul kontrolü
 
 Her aday sürümde simülatör ve gerçek cihaz için ayrı satır aç. Bir testin geçmediği noktada hata ve tekrar adımlarını yaz. Temel cihaz testinden geçen ama deney içermeyen APK, senaryo doğrulaması sayılmaz.
@@ -219,14 +245,29 @@ Başarılı tur oranı = tamamlanıp sıfırlanan tur / başlatılan geçerli tu
 | — | Simülatör | EXP001 | — | — | — | Bekliyor |
 | — | Simülatör | EXP002 | — | — | — | Bekliyor |
 | — | Simülatör | EXP003 | — | — | — | Bekliyor |
+| — | Simülatör | EXP004 | — | — | — | Bekliyor |
+| — | Simülatör | EXP005 | — | — | — | Bekliyor |
+| — | Simülatör | EXP006 | — | — | — | Bekliyor |
+| — | Simülatör | EXP007 | — | — | — | Bekliyor |
+| — | Simülatör | EXP008 | — | — | — | Bekliyor |
 | — | Quest 3 | EXP001 | — | — | — | Bekliyor |
 | — | Quest 3 | EXP002 | — | — | — | Bekliyor |
 | — | Quest 3 | EXP003 | — | — | — | Bekliyor |
+| — | Quest 3 | EXP004 | — | — | — | Bekliyor |
+| — | Quest 3 | EXP005 | — | — | — | Bekliyor |
+| — | Quest 3 | EXP006 | — | — | — | Bekliyor |
+| — | Quest 3 | EXP007 | — | — | — | Bekliyor |
+| — | Quest 3 | EXP008 | — | — | — | Bekliyor |
 
 | Deney | Eklenen veriler | Yeni sahne | Yeni sınıf | Değişen mevcut kod | Süre ve gerekçe |
 |---|---|---|---|---|---|
 | EXP002 | HCl, NaOH, nötrleşme | Hayır | NeutralisationEffect, LabMeasurements, WearableKit, SafetyBoard, LabProps | Rehber, dolap bağlantısı, çözelti hacmi, tehlike sınıfları | Süre ölçülmedi. Ortak güvenlik ve ölçüm eklendi. |
 | EXP003 | H₂O₂, MnO₂, parçalanma | Hayır | PeroxideEffect, OxygenBubbles | Deney seçimi, ölçüm, dolum, gözlem ve güvenlik | Süre ölçülmedi. İki beher, kabarcıklar ve duraklatma eklendi. |
+| EXP004 | Kuru buz | Hayır | DryIceEffect | Ortak gösterge ve sis | Süre ölçülmedi. |
+| EXP005 | Bakır, nitrik asit | Hayır | CopperEffect | Kapalı gösterim, çeker ocak | Süre ölçülmedi. |
+| EXP006 | Sakkaroz, sülfürik asit | Hayır | SugarEffect | Kapalı gösterim, gözenekli yüzey | Süre ölçülmedi. |
+| EXP007 | Sirke, sodyum bikarbonat | Hayır | PressureEffect | Üç model, ortak gösterge | Süre ölçülmedi. |
+| EXP008 | Sanal kumanda ve izleme modülü | Hayır | ThermiteEffect | Uzaktan izleme paneli | Süre ölçülmedi. |
 
 ## Aksaklık kararları
 

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 677cf8ce8d6e23344bd5f9b3192d827f, type: 3}
+  m_Name: Experiment_Sugar
+  m_EditorClassIdentifier: Assembly-CSharp::ExperimentData
+  experimentID: EXP006
+  experimentName: Şekerin Karbonlaşması
+  description: "Beyaz şeker nasıl koyu, gözenekli bir sütuna dönüşür? Kapalı sanal kabinde renk ve hacim değişimini izle."
+  theory: "Sülfürik asit, sakkarozdan su ayrılmasını sağlar. Bu olaya dehidrasyon denir."
+  safetyWarning: "Yalnızca VR. Aşındırıcı asit, sıcak kalıntı ve zararlı gaz riski."
+  reagent: {fileID: 11400000, guid: 7721cf20b86e42a5aca1712eab4de16e, type: 2}
+  targetChemical: {fileID: 11400000, guid: 40a21181e210492a8b72c43901d17331, type: 2}
+  effect: 7
+  additionalHazards: 0
+  storageNote: "AYRI DEPOLA • Şeker matriste özel bir sınıfa girmez. Sülfürik asitle teması ısı açığa çıkarır ve şekeri karbonlaştırır."
+  hazardSummary: "Aşındırıcı madde • Isı ve gaz çıkışı"
+  vesselId: beaker
+  toolId: sugarTool
+  toolLabel: "KUMANDA"
+  showSample: 0
+  materials: "Boş beher ve turuncu gösterim kumandası. Sanal örnek koruyucu kabinde görüntülenecek."
+  prediction:
+    prompt: "Karbonlaşma sırasında şekerin rengi nasıl değişir?"
+    choices: ["Beyaz kalır", "Koyulaşır", "Saydamlaşır"]
+    correct: 1
+    feedback: "Karbonca zengin bir kalıntı oluşur."
+  assessment:
+    prompt: "Kalıntının gözenekli bir sütun hâlinde yükselmesini ne açıklar?"
+    choices: ["Kütle artışı", "Kristallenme", "Gaz çıkışı"]
+    correct: 2
+    feedback: "Buhar ve gazlar sıcak kalıntıyı kabartır."
+  grabInstruction: "İkinci raftan turuncu kumandayı al."
+  releaseInstruction: "Kumandanın ışıklı ucunu sanal halkaya getir. Yeşil olduğunda bırak."
+  observeInstruction: "Önce renk değişimini, sonra siyah sütunun yüzeyini izle."
+  equation: "C<sub>12</sub>H<sub>22</sub>O<sub>11</sub> → 12 C + 11 H₂O"
+  observation: "Beyaz şeker koyulaştı. Buhar ve gazlar sıcak kalıntıda gözenekler oluşturarak hacmi artırdı."
+  explanation: "Denklem su kaybını sadeleştirir. Yan tepkimeler de olur. Kalıntı saf karbon değildir."
+  energyNote: "Bu hızlandırılmış modelde ısı açığa çıkar."

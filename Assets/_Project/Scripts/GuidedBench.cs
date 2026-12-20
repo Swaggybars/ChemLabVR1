@@ -122,7 +122,7 @@ public sealed class GuidedBench : MonoBehaviour
         if (station.reaction)
         {
             action.interactable = !station.reaction.Playing || station.reaction is PeroxideEffect;
-            if (station.reaction is NeutralisationEffect or PeroxideEffect) return;
+            if (station.reaction is not SodiumReaction) return;
             if (!string.IsNullOrEmpty(Data.energyNote) && elapsed > 2.7f && caption.text != "5 / 5    ENERJİ")
             {
                 caption.text = "5 / 5    ENERJİ";
@@ -187,6 +187,10 @@ public sealed class GuidedBench : MonoBehaviour
                 if (acid.Finished) manager.CompleteExperiment();
                 else acid.Dose();
                 break;
+            case Step.Observe when station.reaction is PressureEffect pressure:
+                if (pressure.Finished) manager.CompleteExperiment();
+                else pressure.NextMode();
+                break;
             case Step.Observe when elapsed >= 2f:
                 manager.CompleteExperiment();
                 break;
@@ -246,7 +250,9 @@ public sealed class GuidedBench : MonoBehaviour
         {
             case Step.Introduction:
                 copy.text = Data.theory + "\n<color=#FFDA95>" + Data.safetyWarning + "</color>";
-                caption.text = $"{Data.reagent.chemicalName} ({Data.reagent.chemicalFormula})    +    {Data.targetChemical.chemicalName} ({Data.targetChemical.chemicalFormula})";
+                caption.text = Data.Enclosed || Data.effect == ExperimentData.ReactionEffect.Pressure
+                    ? $"{Data.reagent.chemicalName}    /    {Data.targetChemical.chemicalName}"
+                    : $"{Data.reagent.chemicalName} ({Data.reagent.chemicalFormula})    +    {Data.targetChemical.chemicalName} ({Data.targetChemical.chemicalFormula})";
                 actionLabel.text = "Güvenlik";
                 break;
             case Step.Briefing:
@@ -264,7 +270,7 @@ public sealed class GuidedBench : MonoBehaviour
                 break;
             case Step.Materials:
                 caption.text = "MALZEME LİSTESİ";
-                copy.text = Data.materials + "\nMalzemeleri sırayla al. Diğer raf düğmesiyle bölmeler arasında geçiş yap.";
+                copy.text = Data.materials + "\nRaf değiştirmek için Diğer raf düğmesini kullan.";
                 actionLabel.text = "Dolabı aç";
                 break;
             case Step.Preparation:

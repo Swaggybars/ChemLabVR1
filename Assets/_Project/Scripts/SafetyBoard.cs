@@ -118,9 +118,10 @@ public sealed class SafetyBoard
         lab.caption.text = data.effect == ExperimentData.ReactionEffect.Peroxide
             ? "Tahriş • Sağlık riski • Oksitleyici gaz"
             : a.chemicalFormula + " / " + b.chemicalFormula + "     " + hazards;
+        if (!string.IsNullOrWhiteSpace(data.hazardSummary)) lab.caption.text = data.hazardSummary;
         lab.copy.rectTransform.sizeDelta = new Vector2(800,182);
         lab.copy.rectTransform.anchoredPosition = new Vector2(-122,-22);
-        lab.copy.text = StorageGuide.Describe(a,b);
+        lab.copy.text = string.IsNullOrWhiteSpace(data.storageNote) ? StorageGuide.Describe(a,b) : data.storageNote;
         lab.actionLabel.text = "Ekipman";
         reset.text = "Matris";
     }

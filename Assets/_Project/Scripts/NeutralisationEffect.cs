@@ -5,6 +5,7 @@ using static LabProps;
 // Ideal 1 M strong acid and base. Display pH at 25 °C independently of the heat estimate.
 public sealed class NeutralisationEffect : ExperimentEffect
 {
+    public override float InitialFraction => .3f;
     public override ExperimentData.ReactionEffect Kind => ExperimentData.ReactionEffect.Neutralisation;
     static readonly float[] ratios = {0, .25f, .75f, .99f, .999f, 1, 1.05f};
     public bool Finished => step == ratios.Length-1 && !Playing;

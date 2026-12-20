@@ -59,13 +59,13 @@ Her deneyde **kısa teori, adım adım yönerge, kimyasal kartları, güvenlik u
 | EXP001 · kesin | Sodyum ve su | Kabarcıkları hidrojenle, küreselleşmeyi ısı çıkışıyla ilişkilendir. Olası tutuşma ayrı bir canlandırmadır. | 2Na + 2H₂O → 2NaOH + H₂ · [Chemguide](https://www.chemguide.co.uk/inorganic/group1/reacth2o.html) |
 | EXP002 | Asit ve baz | Eşdeğerlikteki pH ve sıcaklık ile baz fazlasındaki değerleri karşılaştır. | HCl + NaOH → NaCl + H₂O · [Scranton Üniversitesi](https://www.scranton.edu/faculty/baumann/courses/labs/360_2.pdf) |
 | EXP003 | Hidrojen peroksitin parçalanması | Katalizörlü ve katalizörsüz örneklerde hızı ve toplam oksijen miktarını ayırt et. | 2 H₂O₂ → 2 H₂O + O₂ · [Washington Üniversitesi](https://chem.washington.edu/lecture-demos/decomposition-h2o2-mno2) |
-| EXP004 | Kuru buz | Süblimleşmeyi gözlemle. | Fiziksel hâl değişimi. |
-| EXP005 | Bakır ve nitrik asit | Renk değişimini ve gaz çıkışını yorumla. | İçerik kontrolü bekliyor. |
-| EXP006 | Şekerin karbonlaşması | Yapı ve görünüm değişimini ilişkilendir. | İçerik kontrolü bekliyor. |
-| EXP007 | CO₂ ve basınç | Farklı sistemlerin davranışını karşılaştır. | İçerik kontrolü bekliyor. |
-| EXP008 · ek hedef | Termit | Uzaktan sanal gösteride enerji değişimini gözlemle. | İçerik kontrolü bekliyor. |
+| EXP004 | Kuru buz | Süblimleşme ve sis oluşumunu ayırt et. | CO₂ (katı) → CO₂ (gaz) · [Rutgers](https://chem.rutgers.edu/cldf-demos/1029-cldf-demo-fog-formation) |
+| EXP005 | Bakır ve nitrik asit | Kapalı gösterimde bakırın ve çözeltinin rengini izle. | [Redoks gösterimi](https://www2.chem.wisc.edu/deptfiles/genchem/demonstrations/Gen_Chem_Pages/04chemrxnpage/nitric_acid_acts_on_copper.htm) |
+| EXP006 | Şekerin karbonlaşması | Kararma ve kabarma evrelerini karşılaştır. | [Sakkarozun dehidrasyonu](https://www.chemdemoroom.web.illinois.edu/demos/dehydration-of-sucrose.pdf) |
+| EXP007 | CO₂ ve basınç | Gaz çıkışı, hacim ve basınç arasındaki ilişkiyi yorumla. | [Gaz yasaları](https://courses.ems.psu.edu/meteo300/node/644) |
+| EXP008 | Termit | Uzaktan sanal gösteride ışık ve soğumayı gözlemle. | ΔH < 0 · [Stanford](https://chemistry.stanford.edu/news/chemistry-pictures-unleashing-power-thermite) |
 
-EXP001–003 aynı laboratuvarda çalışıyor. EXP003 ikinci rafta `spatula` kullanır. `OnFilling` dolum görünümünü, `Prime` dolum sonrası ilk ölçümü hazırlar. [Test çizelgesinde](TESTLER.md) modellerin varsayımları ve cihaz kontrolleri var. Sonraki senaryo EXP004. Bilimsel içeriği ve uyarıları öğretmenle gözden geçir.
+EXP001–008 aynı laboratuvarda çalışıyor. `OnFilling` dolum görünümünü, `Prime` dolum sonrası ilk ölçümü hazırlar. Kapalı gösterimlerde dolum yerine sanal hazne etkinleşir. EXP008'de kap ve araç yuvaları izleme modülüne ve kumandaya ayrılır. [Test çizelgesinde](TESTLER.md) model varsayımları ve cihaz kontrolleri var. Bilimsel içeriği ve uyarıları öğretmenle gözden geçir.
 
 ## 4. Günlük program
 
@@ -74,8 +74,8 @@ EXP001–003 aynı laboratuvarda çalışıyor. EXP003 ikinci rafta `spatula` ku
 | Tarih | Saat | Hedef |
 |---|---:|---|
 | 20 Aralık | 3 | Ortak sistem ve sodyum için gerçek kontrolcü doğrulaması. |
-| 21–25 Aralık | 5 | Sırayla EXP002–006 üzerinde çalış. Her gün sonunda tamamlanma durumuna göre kapsamı değerlendir. |
-| 26 Aralık | 3 | EXP007, önceki eksikler ve yalnızca süre kalırsa EXP008. |
+| 21–25 Aralık | 5 | Sekiz senaryoyu Meta simülatöründe kontrol et. Erişim olduğunda Air Link üzerinden önce kavrama, hedef, okunabilirlik ve performans testlerini yap. |
+| 26 Aralık | 3 | Testlerde bulunan sorunları düzelt. Tekrarlanabilir deney turlarını kaydet ve rapordaki gözlemleri model verilerinden ayır. |
 | 27 Aralık | 3 | Sorular, rehberler, arayüz, deneyler arası geçiş ve kapsam kararı. |
 | 28–29 Aralık | 2 | Air Link, hata düzeltmeleri, test kanıtları ve tanıtım. |
 | 30–31 Aralık | 2 | Yedek süre, rapor ve teslim kontrolü. |
