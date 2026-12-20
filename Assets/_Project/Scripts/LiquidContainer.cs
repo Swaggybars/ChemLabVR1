@@ -25,7 +25,7 @@ public class LiquidContainer : MonoBehaviour
         if (newChemical == null || amount <= 0f)
             return false;
 
-        if (chemical != null && chemical != newChemical)
+        if (!IsEmpty && chemical != newChemical)
         {
             Debug.LogWarning("Farklı kimyasallar doğrudan karıştırılamaz!");
             return false;
@@ -59,6 +59,13 @@ public class LiquidContainer : MonoBehaviour
         }
 
         return removedAmount;
+    }
+
+    // Only a reaction model may replace a single reagent with a mixed solution.
+    internal void SetMixtureVolume(float amount)
+    {
+        chemical = null;
+        currentAmount = Mathf.Clamp(amount,0,capacity);
     }
 
     public void ClearContainer()

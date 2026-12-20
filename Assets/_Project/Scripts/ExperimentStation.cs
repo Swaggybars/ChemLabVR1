@@ -14,6 +14,9 @@ public sealed class ExperimentStation : MonoBehaviour
     public bool HasReplay => reaction && !string.IsNullOrEmpty(reaction.ReplayLabel);
     public AudioClip slideSound, fillSound, clickSound;
 
+    public LabMeasurements Meter { get; private set; }
+    public float InitialFraction => reaction is NeutralisationEffect ? .3f : .5f;
+
     private GuidedBench bench;
     private ExperimentManager manager;
     private BenchItemReturn vessel;
@@ -30,6 +33,17 @@ public sealed class ExperimentStation : MonoBehaviour
     {
         bench = view;
         manager = flow;
+        if (flow.CurrentExperiment.effect == ExperimentData.ReactionEffect.Neutralisation)
+        {
+            // The second tool bay reuses the Meta hand/controller setup of the tongs.
+            var bay = System.Array.Find(cabinet.stock, x => x.id == "tongs");
+            bay.id = "dispenser";
+            bay.label = "NaOH";
+            gameObject.AddComponent<NeutralisationEffect>();
+            // Clear serialized sodium-only visuals before the shared station is displayed.
+            var sodium = GetComponentInChildren<SodiumReaction>(true);
+            if (sodium) sodium.Initialize();
+        }
         cabinet.Initialize(shutter.parent, view, flow.CurrentExperiment);
         // Keep the liquid, target and release point on the equipment selected by the recipe.
         liquid.SetParent(bench.beaker.transform, false);
@@ -45,6 +59,8 @@ public sealed class ExperimentStation : MonoBehaviour
         // The scene can host several effects, but only the selected one runs.
         reaction = System.Array.Find(GetComponentsInChildren<ExperimentEffect>(true),
             effect => effect.Kind == flow.CurrentExperiment.effect);
+        Meter = gameObject.AddComponent<LabMeasurements>();
+        Meter.Initialize(this,view,GetComponent<LabProps>());
         if (reaction) reaction.Initialize();
         else if (flow.CurrentExperiment.effect != ExperimentData.ReactionEffect.Bubbles &&
                  flow.CurrentExperiment.effect != ExperimentData.ReactionEffect.None)
@@ -85,7 +101,7 @@ public sealed class ExperimentStation : MonoBehaviour
         ringMaterial.SetColor("_BaseColor",original);
     }
 
-    private void SetLevel(float fraction)
+    public void SetLevel(float fraction)
     {
         liquid.gameObject.SetActive(fraction > 0);
         liquid.localScale = new Vector3(liquidSize.x, Mathf.Max(.001f, fraction)*liquidSize.y, liquidSize.z);
@@ -158,11 +174,13 @@ public sealed class ExperimentStation : MonoBehaviour
                 bool flowing = level > 0 && level < 1;
                 if (flowing && !stream.gameObject.activeSelf) speaker.PlayOneShot(fillSound,.6f);
                 stream.gameObject.SetActive(flowing);
-                SetLevel(level);
-                float amount = bench.beaker.Capacity*.5f*level - bench.beaker.CurrentAmount;
+                SetLevel(level*2*InitialFraction);
+                if (reaction is NeutralisationEffect && flowing) Meter.SetLiquidColor(LabMeasurements.UniversalIndicator(0));
+                float amount = bench.beaker.Capacity*InitialFraction*level - bench.beaker.CurrentAmount;
                 if (amount > 0) bench.beaker.AddChemical(manager.CurrentExperiment.targetChemical,amount);
                 if (elapsed < 2.78f) break;
                 Current = Phase.Ready;
+                if (reaction is NeutralisationEffect acid) acid.Prime();
                 cabinet.RequestTool();
                 manager.StartExperiment();
                 break;

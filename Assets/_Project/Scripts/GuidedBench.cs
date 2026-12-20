@@ -25,6 +25,9 @@ public sealed class GuidedBench : MonoBehaviour
     private ExperimentStation station;
     private TMP_Text resetLabel;
     private bool replaying;
+    private SafetyBoard board;
+    private WearableKit kit;
+    private bool Holding => station.cabinet.Holding || kit.Holding;
 
     private void Start()
     {
@@ -37,6 +40,9 @@ public sealed class GuidedBench : MonoBehaviour
             return;
         }
         station = GetComponent<ExperimentStation>();
+        var props = gameObject.AddComponent<LabProps>();
+        kit = gameObject.AddComponent<WearableKit>();
+        kit.Initialize(this,manager,props);
         station.Initialize(this,manager);
         grab = token.GetComponent<Grabbable>();
         grab.WhenPointerEventRaised += HandleGrab;
@@ -54,6 +60,7 @@ public sealed class GuidedBench : MonoBehaviour
             button.onClick.AddListener(() => manager.Choose(index));
         }
         resetLabel = reset.GetComponentInChildren<TMP_Text>(true);
+        board = new SafetyBoard(this,resetLabel,Data);
         manager.Changed += Refresh;
         action.onClick.AddListener(Advance);
         reset.onClick.AddListener(ResetOrReplay);
@@ -92,7 +99,7 @@ public sealed class GuidedBench : MonoBehaviour
     {
         if (!Data || !Data.IsReady) return;
         station.Tick();
-        bool held = station.cabinet.Holding;
+        bool held = Holding;
         reset.interactable = menu.interactable = !held;
         if (manager.CurrentStep == Step.Preparation || manager.CurrentStep == Step.Grab)
             action.interactable = !held;
@@ -115,6 +122,7 @@ public sealed class GuidedBench : MonoBehaviour
         if (station.reaction)
         {
             action.interactable = !station.reaction.Playing;
+            if (station.reaction is NeutralisationEffect) return;
             if (!string.IsNullOrEmpty(Data.energyNote) && elapsed > 2.7f && caption.text != "5 / 5    ENERJİ")
             {
                 caption.text = "5 / 5    ENERJİ";
@@ -144,11 +152,14 @@ public sealed class GuidedBench : MonoBehaviour
 
     private void Advance()
     {
-        if (station.cabinet.Holding || station.Playing) return;
+        if (Holding || station.Playing) return;
         switch (manager.CurrentStep)
         {
             case Step.Introduction:
                 manager.BeginGuided();
+                break;
+            case Step.Briefing:
+                if (!board.ClosePoster()) manager.ContinueGuide();
                 break;
             case Step.Safety:
             case Step.Feedback:
@@ -166,6 +177,10 @@ public sealed class GuidedBench : MonoBehaviour
                 station.cabinet.Next();
                 ShowShelf();
                 break;
+            case Step.Observe when station.reaction is NeutralisationEffect acid:
+                if (acid.Finished) manager.CompleteExperiment();
+                else acid.Dose();
+                break;
             case Step.Observe when elapsed >= 2f:
                 manager.CompleteExperiment();
                 break;
@@ -177,6 +192,7 @@ public sealed class GuidedBench : MonoBehaviour
 
     private void ResetOrReplay()
     {
+        if (manager.CurrentStep == Step.Briefing) { board.Cycle(); return; }
         if (!station.HasReplay || manager.CurrentStep != Step.Results) { ResetBench(); return; }
         replaying = true;
         caption.text = station.reaction.ReplayTitle;
@@ -188,7 +204,7 @@ public sealed class GuidedBench : MonoBehaviour
 
     private void ResetBench()
     {
-        if (station.cabinet.Holding) return;
+        if (Holding) return;
         releasePending = replaying = false;
         station.ResetStation();
         manager.ResetExperiment();
@@ -196,22 +212,19 @@ public sealed class GuidedBench : MonoBehaviour
 
     private void ShowChoices(string[] options)
     {
-        bool safety = manager.CurrentStep == Step.Safety;
         copy.rectTransform.anchoredPosition = new Vector2(-2,26);
         copy.rectTransform.sizeDelta = new Vector2(1040,92);
         for (int i = 0; i < Choices.Length; i++)
         {
-            bool worn = safety && (manager.Worn & (1 << i)) != 0;
             Choices[i].gameObject.SetActive(true);
-            Choices[i].interactable = !worn;
-            labels[i].text = options[i] + (worn ? "  •  Hazır" : "");
-            labels[i].color = worn ? new Color(.32f,.97f,.78f) : Color.white;
+            labels[i].text = options[i];
         }
     }
 
     private void Refresh()
     {
         var step = manager.CurrentStep;
+        board.Hide();
         marker.gameObject.SetActive(step == Step.Release);
         foreach (var bubble in bubbles) bubble.gameObject.SetActive(false);
         foreach (var choice in Choices) choice.gameObject.SetActive(false);
@@ -230,14 +243,10 @@ public sealed class GuidedBench : MonoBehaviour
                 caption.text = $"{Data.reagent.chemicalName} ({Data.reagent.chemicalFormula})    +    {Data.targetChemical.chemicalName} ({Data.targetChemical.chemicalFormula})";
                 actionLabel.text = "Güvenlik";
                 break;
+            case Step.Briefing:
+                board.Show();
+                break;
             case Step.Safety:
-                int equipped = 0;
-                for (int i = 0; i < Choices.Length; i++)
-                    if ((manager.Worn & (1 << i)) != 0) equipped++;
-                caption.text = $"GÜVENLİK   /   KORUYUCU EKİPMAN    {equipped} / {Choices.Length}";
-                copy.text = manager.Protected ? "Üç ekipman da hazır. Tahminini yapmak için devam et."
-                    : "Sanal laboratuvara hazırlanmak için üç ekipmanı da seç.";
-                ShowChoices(ExperimentManager.Protection);
                 actionLabel.text = "Devam";
                 action.interactable = manager.Protected;
                 action.gameObject.SetActive(manager.Protected);
@@ -288,5 +297,6 @@ public sealed class GuidedBench : MonoBehaviour
                 actionLabel.text = "Tekrar dene";
                 break;
         }
+        kit.Refresh();
     }
 }

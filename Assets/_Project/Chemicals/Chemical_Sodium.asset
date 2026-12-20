@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Chemical_Sodium
   m_EditorClassIdentifier: Assembly-CSharp::ChemicalData
   chemicalID: CHEM001
+  hazards: 6
+  storageFamily: 3
   chemicalName: Sodyum
   chemicalFormula: Na
   description: Alkali metaller grubunda bulunan bir elementtir.

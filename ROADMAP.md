@@ -46,6 +46,10 @@
 
 Mevcut akış kap, dolum ve araçla bırakmayı destekler. Özel görsel tepkime gerekiyorsa `ExperimentEffect` bileşenini deney masasının altına ekle ve `Kind` değerini senaryoyla eşleştir. Farklı ekipman veya işlem sırası gerektiren deneyleri ayrıca doğrula.
 
+Her kimyasal için `ChemicalData.hazards` ve `storageFamily` alanlarını ürünün güvenlik bilgi formuyla karşılaştır. Deneye özgü ek tehlikeleri `ExperimentData.additionalHazards` alanına gir. `StorageGuide` matrisin genel sonucunu yorumlar. Yeni bir kimyasal çiftinde özel uyumsuzluk varsa bunu ayrıca tanımla. Öğrenci özeti gördükten sonra dört parçayı raftan alıp giyer.
+
+EXP002, ikinci raftaki maşa yuvasını `dispenser` olarak kullanır. Yeni deneyler ölçüm sonuçlarını `ExperimentStation.Meter.Read` üzerinden ortak ekrana aktarabilir. İndikatör kullanılıyorsa rengi `LabMeasurements.UniversalIndicator` ile seç. Yalnız renk değişiyorsa `SetLiquidColor` yeterli. Deney sıfırlandığında `Meter.Hide()` ile başlangıç materyaline dön.
+
 ## 3. Deney içeriği
 
 Her deneyde **kısa teori, adım adım yönerge, kimyasal kartları, güvenlik uyarısı, dengelenmiş denklem ve sonuç ekranı** bulunur. Girişte simülasyon sınırını açıkla. Görünür nesne sanal bir temsil. Doğrudan kavrama gerçek laboratuvar davranışı olarak öğretilmez. Sonuç ekranında “Ne gözledin?” ile “Bu ne anlama geliyor?” ayrı satırlarda yer alır.
@@ -53,7 +57,7 @@ Her deneyde **kısa teori, adım adım yönerge, kimyasal kartları, güvenlik u
 | Sıra | Sanal senaryo | Temsil edilecek gözlem ve kazanım | Denklem ve içerik kaynağı |
 |---|---|---|---|
 | EXP001 · kesin | Sodyum ve su | Kabarcıkları hidrojenle, küreselleşmeyi ısı çıkışıyla ilişkilendir. Olası tutuşma ayrı bir canlandırmadır. | 2Na + 2H₂O → 2NaOH + H₂ · [Chemguide](https://www.chemguide.co.uk/inorganic/group1/reacth2o.html) |
-| EXP002 | Asit ve baz | pH ve sıcaklık değişimini birlikte yorumla. | İçerik kontrolü bekliyor. |
+| EXP002 | Asit ve baz | Eşdeğerlikteki pH ve sıcaklık ile baz fazlasındaki değerleri karşılaştır. | HCl + NaOH → NaCl + H₂O · [Scranton Üniversitesi](https://www.scranton.edu/faculty/baumann/courses/labs/360_2.pdf) |
 | EXP003 | Hidrojen peroksitin parçalanması | Katalizörün hız üzerindeki etkisini karşılaştır. | İçerik kontrolü bekliyor. |
 | EXP004 | Kuru buz | Süblimleşmeyi gözlemle. | Fiziksel hâl değişimi. |
 | EXP005 | Bakır ve nitrik asit | Renk değişimini ve gaz çıkışını yorumla. | İçerik kontrolü bekliyor. |
@@ -61,7 +65,7 @@ Her deneyde **kısa teori, adım adım yönerge, kimyasal kartları, güvenlik u
 | EXP007 | CO₂ ve basınç | Farklı sistemlerin davranışını karşılaştır. | İçerik kontrolü bekliyor. |
 | EXP008 · ek hedef | Termit | Uzaktan sanal gösteride enerji değişimini gözlemle. | İçerik kontrolü bekliyor. |
 
-Yalnız EXP001 uygulanmış durumda. Diğer senaryolar için bilimsel içeriği ve uyarıları öğretmenle gözden geçir.
+EXP001 ve EXP002 aynı sahnede çalışıyor. [Test çizelgesinde](TESTLER.md) modelin varsayımları ve cihaz kontrolü var. Sonraki senaryo EXP003. Bilimsel içeriği ve uyarıları öğretmenle gözden geçir.
 
 ## 4. Günlük program
 

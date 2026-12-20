@@ -137,6 +137,42 @@ Unity 6000.6.0f1 ile `ExperimentFlowCheck` ve `BenchRun.Run` çalıştı. Grafik
 
 **Air Link denemesi** — MainMenu üzerinden laboratuvara gir. Üç ekipmanı seç ve tahmin yap. İlk raftan önce erleni, ardından beheri dene. Doldur düğmesinden sonra Diğer raf ile ikinci rafa geç ve maşayı kavra. Değerlendirme, geri bildirim ve yeniden başlatmayı kontrol et. Bu sürüm için APK üretilmedi.
 
+## 20 Aralık 2026 · EXP002 ve ortak güvenlik akışı
+
+`MainMenu` → Deneyleri keşfet → ikinci deney **Asit ve Baz** → laboratuvar. İki deney aynı sahneyi kullanır. EXP002 içinde ikinci raftaki alet yuvası mavi NaOH kartuşuna ayrılır.
+
+| Unity Play Mode kontrolü | Beklenen davranış |
+|---|---|
+| Depolama | İki deneyde de ayrı depolama uyarısı görünür. Matris ile işaretlerin iki sayfasına bakıp özete dönülebilir. |
+| Giyinme | Gözlüğü yüzün önüne, önlüğü göğse, eldivenleri ilgili bileğe yaklaştırıp bırak. Yanlış yere bırakılan parça geri döner. Dört parça takılmadan tahmine geçilmez. |
+| Dolap | Erlen yerine boş beheri seç. Işıklı tabana yerleştirip doldur. İkinci raftan kartuşu al. Beyaz ucunu hedef halkası yeşile dönünce bırak. |
+| Gözlem | Paneldeki **Doz ver** ile ilerle. Her adım kendi kendine durur. İndikatörün ve iki göstergenin değişimini karşılaştır. Beşinci dozdan sonra **Baz fazlası** ile son gözlemi yap. |
+| Yeniden başlatma | Son soruyu yanıtla. Geri bildirim ve sonucu gör. Tekrar denediğinde kap boş, sayaçlar sıfır ve ekipmanlar çıkarılmış olmalı. |
+
+### Ölçüm modelini yorumlama
+
+İki sanal çözelti de 1 M kabul edilir. `NeutralisationEffect.Calculate` kuvvetli asit ve baz için yük denkliğini ve 25 °C referansında suyun iyon çarpımını kullanır. Sıcaklık hesabında 1 L çözelti için 4180 J/K ısı kapasitesi ve oluşan su başına yaklaşık −57 kJ/mol nötrleşme entalpisi varsayılır. Ortama ve behere ısı aktarımı, seyreltme ısısı, iyon etkinliği ve sıcaklığın pH üzerindeki etkisi hesaba katılmaz. [Scranton Üniversitesi, Heat of Neutralization](https://www.scranton.edu/faculty/baumann/courses/labs/360_2.pdf)
+
+| Model noktası | Hacim | pH | Sıcaklık | Sanal evrensel indikatör |
+|---|---:|---:|---:|---|
+| Başlangıç | 150 mL | 0,00 | 25,0 °C | Kırmızı |
+| Eşdeğerlik | 300 mL | 7,00 | 31,8 °C | Yeşil |
+| Baz fazlası | 307,5 mL | 12,39 | 31,7 °C | Mor |
+
+Değerler simülasyon çıktısıdır. Renk, sanal indikatörü temsil eder. Çözeltilerin kendine özgü rengi olarak yorumlanmamalıdır.
+
+### Depolama ve kaynaklar
+
+`StorageGuide`, gönderilen matrisin dokuz tehlike grubunu karşılaştırır. Birden fazla işaret varsa en kısıtlayıcı sonuç kullanılır. Bir grubun eksik olması uygunluk anlamına gelmez. Kimyasala özgü uyumsuzluk genel tablodan önce gelir. Kullanılan sınıflandırmalar bu deneydeki sanal derişimler içindir. Gerçek depolama kararı için ilgili ürüne ait güncel güvenlik bilgi formu gerekir.
+
+- [Maryland Üniversitesi, kimyasalların ayrılması](https://www.umaryland.edu/ehs/research-safety/lab-auditing/additional-information-on-audit-findings/chemical-segregation-tip-sheet/)
+- [1 M HCl](https://www.sigmaaldrich.com/US/en/sds/mm/1.09057?userType=anonymous), [1 M NaOH](https://www.sigmaaldrich.com/US/en/sds/mm/1.09137?userType=anonymous) ve [sodyum](https://www.sigmaaldrich.com/sds/aldrich/262714) güvenlik bilgi formları
+- [Görsel ve model kaynakları](Assets/_Project/Resources/LabKit/Sources.txt)
+
+### Doğrulama kapsamı
+
+Unity 6000.6.0f1 üzerinden `BenchRun.Run` komutu, XR başlatması kapalıyken Meta kavrama olaylarını ve kontrolcü seçimlerini yazılımla üretir. EXP002 bir tur, EXP001 iki tur çalıştırılır. Gerçek gözlükte ve Air Link üzerinden bu sürüm için kontrol bekleniyor. Özellikle raf erişimini, eldivenlerin bileğe oturmasını, el takibinden kontrolcüye geçişi, renkleri ve iki gözde yazı okunabilirliğini kontrol et. APK üretilmedi.
+
 ## Kabul kontrolü
 
 Her aday sürümde simülatör ve gerçek cihaz için ayrı satır aç. Bir testin geçmediği noktada hata ve tekrar adımlarını yaz. Temel cihaz testinden geçen ama deney içermeyen APK, senaryo doğrulaması sayılmaz.
@@ -170,7 +206,7 @@ Başarılı tur oranı = tamamlanıp sıfırlanan tur / başlatılan geçerli tu
 
 | Deney | Eklenen veriler | Yeni sahne | Yeni sınıf | Değişen mevcut kod | Süre ve gerekçe |
 |---|---|---|---|---|---|
-| EXP002 | — | — | — | — | — |
+| EXP002 | HCl, NaOH, nötrleşme | Hayır | NeutralisationEffect, LabMeasurements, WearableKit, SafetyBoard, LabProps | Rehber, dolap bağlantısı, çözelti hacmi, tehlike sınıfları | Süre ölçülmedi. Ortak güvenlik ve ölçüm eklendi. |
 | EXP003 | — | — | — | — | — |
 
 ## Aksaklık kararları

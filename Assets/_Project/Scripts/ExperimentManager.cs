@@ -5,9 +5,9 @@ using UnityEngine;
 public class ExperimentManager : MonoBehaviour
 {
     public enum ExperimentState { NotStarted, Running, Completed }
-    public enum Step { Introduction, Safety, Prediction, Materials, Preparation, Grab, Release, Observe, Assessment, Feedback, Results }
+    public enum Step { Introduction, Briefing, Safety, Prediction, Materials, Preparation, Grab, Release, Observe, Assessment, Feedback, Results }
 
-    public static readonly string[] Protection = { "Gözlük", "Önlük", "Eldiven" };
+    public static readonly string[] Protection = { "Gözlük", "Önlük", "Sol eldiven", "Sağ eldiven" };
     public int Worn { get; private set; }
     public bool Protected => Worn == (1 << Protection.Length) - 1;
     public int Prediction { get; private set; } = -1;
@@ -50,7 +50,14 @@ public class ExperimentManager : MonoBehaviour
     {
         if (CurrentStep != Step.Introduction || !experimentData || !experimentData.IsReady) return;
         guided = true;
-        SetStep(Step.Safety);
+        SetStep(Step.Briefing);
+    }
+
+    internal void Wear(int index)
+    {
+        if (CurrentStep != Step.Safety || index < 0 || index >= Protection.Length || (Worn & (1<<index)) != 0) return;
+        Worn |= 1 << index;
+        Changed?.Invoke();
     }
 
     public void Choose(int index)
@@ -58,10 +65,6 @@ public class ExperimentManager : MonoBehaviour
         if (index < 0 || index >= 3) return;
         switch (CurrentStep)
         {
-            case Step.Safety:
-                Worn |= 1 << index;
-                Changed?.Invoke();
-                break;
             case Step.Prediction:
                 Prediction = index;
                 SetStep(Step.Materials);
@@ -75,7 +78,8 @@ public class ExperimentManager : MonoBehaviour
 
     public void ContinueGuide()
     {
-        if (CurrentStep == Step.Safety && Protected) SetStep(Step.Prediction);
+        if (CurrentStep == Step.Briefing) SetStep(Step.Safety);
+        else if (CurrentStep == Step.Safety && Protected) SetStep(Step.Prediction);
         else if (CurrentStep == Step.Materials) SetStep(Step.Preparation);
         else if (CurrentStep == Step.Feedback) SetStep(Step.Results);
     }

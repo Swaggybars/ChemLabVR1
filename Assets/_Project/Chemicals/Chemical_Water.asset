@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: Chemical_Water
   m_EditorClassIdentifier: Assembly-CSharp::ChemicalData
   chemicalID: CHEM002
+  hazards: 0
+  storageFamily: 4
   chemicalName: Su
   chemicalFormula: "H\u2082O"
   description: "Hidrojen ve oksijen atomlar\u0131ndan olu\u015Fan bir bile\u015Fiktir."
