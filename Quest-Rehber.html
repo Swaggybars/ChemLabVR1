@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ChemLabVR · Quest kurulum kartı</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5f6;color:#112741;font:16px/1.5 "Segoe UI",sans-serif}main{max-width:970px;margin:26px auto;background:white;border:1px solid #d8e4e7;border-radius:20px;overflow:hidden}
+header{background:#0b1c34;color:white;padding:22px 32px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}strong,summary,b{font-weight:650}header b{font-size:21px}header span{color:#53ebd4}header small{letter-spacing:.07em}section{padding:20px 32px}
+h1,h2,p{margin:0 0 9px}h1{font-size:27px}h2{font-size:20px}h2,summary{color:#00685f}section+section{border-top:1px solid #d7e4eb}
+ol{list-style:none;padding:0;margin:12px 0 0;counter-reset:step}li{position:relative;padding-left:45px;min-height:38px;margin:12px 0;counter-increment:step}li:before{content:counter(step);position:absolute;left:0;top:0;display:grid;place-items:center;width:32px;height:32px;background:#d5f8f1;color:#005549;border-radius:10px;font-weight:bold}kbd{font:bold 15px monospace;background:#102844;color:white;padding:2px 7px;border-radius:4px;white-space:nowrap}
+summary{cursor:pointer;padding:6px 0}details p{padding-left:18px}a{color:#00685f}aside{padding:12px 16px;background:#fff5db;border-left:4px solid #daa01a;border-radius:6px}footer{background:#e6f5f3;padding:14px 32px;font-size:14px}button{color:white;font:inherit;background:none;border:1px solid #8095ac;border-radius:8px;padding:5px 12px;cursor:pointer}
+@media(max-width:600px){main{margin:0;border-radius:0}section,header,footer{padding:16px}h1{font-size:23px}}
+@media print{body{font-size:11pt;background:white}main{margin:0;border:0}section,header,footer{padding:9px}header,header span{color:#112741;background:white}button{display:none}li{margin:5px 0}summary{padding:1px 0}details p{margin:0 0 4px}aside{padding:6px}}
+</style>
+<main>
+<header><b>ChemLab<span>VR</span></b><small>QUEST &nbsp; / &nbsp; ÇEVRİMDIŞI KURULUM</small><button onclick="window.print()">Yazdır</button></header>
+<section>
+<h1>Önce geliştirici modunu kontrol et</h1>
+<p><b>Açıksa</b> doğrudan aşağıdaki USB adımlarına geç. İlk bağlantıda gözlüğün içinde onay vermen gerekebilir.</p>
+<aside><b>Kapalıysa veya emin değilsen</b> gözlükle eşleşmiş telefonda Meta Horizon → gözlük simgesi → ilgili Quest → Headset Settings → Developer Mode yolunu izle. Açık olduğundan emin ol. Gözlük erişilemiyorsa ayarı gözlüğün yanında tekrar kontrol et.
+<br><b>Seçenek yoksa</b> cihaz sahibinden veya okul yöneticisinden yardım iste. Meta bu ayar için 18 yaşını doldurmuş, doğrulanmış bir geliştirici hesabına ve geliştirici kuruluşu üyeliğine sahip bir kullanıcı istiyor. Hesap ve eşleştirme işlemleri için internet gerekebilir. Bu hazırlık tamamlanmadan USB aracı yükleme yapamaz. <a href="https://developers.meta.com/vr/documentation/native/android/mobile-device-setup/">Meta kılavuzu (internet gerekir)</a></aside>
+</section>
+<section>
+<h2>Gözlüğün yanında</h2>
+<ol>
+<li><b>Gözlüğü aç, kilidi kaldır.</b> Quest ana ekranında kal. Unity ve Air Link açmana gerek yok. Diğer Android cihazlarını bilgisayardan ayır.</li>
+<li><b>USB veri kablosunu</b> doğrudan bilgisayara tak. Gözlükte <b>Allow USB debugging?</b> sorusuna güvendiğin bilgisayarda izin ver. Dosya erişimi ayrı bir izindir.</li>
+<li><b>Kurulum klasöründe Quest-Kur.cmd dosyasına çift tıkla.</b> Windows uzantıyı gizlerse adı <b>Quest-Kur</b> görünür. İzin sorusu şimdi gelirse gözlükte onayla. Tekrar tarama sorusunda <kbd>E</kbd> tuşuna bas.</li>
+<li><b>Kur ve aç</b> seçeneği göründüğünde <kbd>E</kbd> tuşuna bas. Kabloyu bağlı tut. <b>Success</b> yazdıktan sonra oyun açılırsa kabloyu çıkarabilirsin. <kbd>A</kbd> yalnızca zaten kurulu oyunu açar. <kbd>H</kbd> iptal eder.</li>
+<li><b>Sonraki açılışlarda</b> gözlükte Meta tuşu → Kütüphane (Library) → Bilinmeyen Kaynaklar (Unknown Sources) → <b>ChemLabVR1</b>. Bazı sürümlerde bu bölüm filtre menüsündedir.</li>
+</ol>
+</section>
+<section>
+<h2>Bir yerde takılırsan</h2>
+<details open><summary>USB cihazı yok veya yalnızca şarj oluyor</summary><p>Veri aktarabildiğini bildiğin başka bir kablo ve başka bir USB girişi dene. Gözlüğü uyandır, geliştirici modunu kontrol et. Kurulum penceresinde yeniden tara.</p></details>
+<details open><summary>İzin bekliyor (unauthorized) veya çevrimdışı (offline)</summary><p>Gözlüğü tak. Kabloyu çıkarıp yeniden bağla. İzin penceresi gelmezse gözlükte Ayarlar → Geliştirici → MTP Notification seçeneğini kontrol et. Gerekirse gözlüğü yeniden başlat.</p></details>
+<details open><summary>Kurulum hatası veya siyah ekran</summary><p>Hata kodunun fotoğrafını çek. Eski uygulamayı silme. Kurulum başarılıysa gözlükten elle açmayı dene. Açılmazsa sunum için aşağıdaki yerel galeriyi kullan.</p></details>
+</section>
+<footer><b>Yedek sunum</b> &nbsp; <a id="galeri" href="Galeri/index.html">Sekiz deneyin çevrimdışı galerisini aç</a> · Galeri oyun içi görüntüler içerir. Kurulum klasörünü dosyalarıyla birlikte sakla.</footer>
+</main>
+<script>
+if (location.pathname.endsWith('/ChemLabVR1/Quest-Rehber.html')) {
+  document.getElementById('galeri').href='Builds/chemlabvr-web/dist/index.html';
+}
+</script>
+</html>

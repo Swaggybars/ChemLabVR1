@@ -33,8 +33,10 @@ USB listesi boşsa Windows Aygıt Yöneticisi açıkken kabloyu çıkarıp yenid
 1. Dosya Gezgini'nde `D:\UnityHub\Projects\ChemLabVR1` klasörünü aç.
 2. **Quest-Kur.cmd** dosyasına çift tıkla. Araç, aynı proje içindeki `Builds\Quest\ChemLabVR.apk` dosyasını bulur. Paketi gözlüğe dosya olarak kopyalaman gerekmez.
 3. Bağlantı kurulamazsa ekrandaki öneriyi uygula. İlk soruda **E** yalnızca bağlantıyı yeniden tarar. Yetkilendirilmiş tek bir USB Quest algılanınca modeli kontrol et ve ayrı kurulum sorusunu oku.
-4. **E** ile onayla, **H** ile iptal et. `Success` yazana kadar kabloyu çıkarma. Araç [ADB'nin güncelleme seçeneğini](https://developer.android.com/tools/adb) kullanır. Mevcut uygulamayı otomatik olarak kaldırmaz.
+4. **E** ile kurup aç, **A** ile yalnızca mevcut kurulumu aç veya **H** ile iptal et. `Success` yazıp oyun açılana kadar kabloyu çıkarma. Araç [ADB'nin güncelleme seçeneğini](https://developer.android.com/tools/adb) kullanır. Mevcut uygulamayı otomatik olarak kaldırmaz.
 5. Güncelleme için ileride aynı aracı yeniden çalıştırabilirsin. Başka bir bilgisayarda Unity SDK yolu farklıysa B yöntemini kullan.
+
+**İnternetsiz kullanım** için hazırlanmış klasörde `Quest-Rehber.html` dosyasını aç. Aynı klasördeki `Quest-Kur.cmd`, `Dosyalar` içindeki ADB ve APK'yı kullanır. Klasörün içeriğini bir arada tut. İlk kurulumda geliştirici hesabı ve gözlüğün hazırlanması internet gerektirebilir. USB üzerinden APK aktarımı yerel olarak gerçekleşir. Geliştirici modu açılamazsa galeriyi `Galeri/index.html` üzerinden gösterebilirsin.
 
 ### B. Meta'nın grafik arayüzü
 
@@ -56,7 +58,7 @@ $apk = 'D:\UnityHub\Projects\ChemLabVR1\Builds\Quest\ChemLabVR.apk'
 
 ## 4. İlk açılış ve test
 
-1. Kurulumdan sonra kabloyu çıkar. Sağ kontrolcüde Meta düğmesiyle sistem menüsünü aç.
+1. Oyun açıldıktan sonra kabloyu çıkarabilirsin. Elle açmak için sağ kontrolcüde Meta düğmesiyle sistem menüsünü aç.
 2. **Library → Unknown Sources** bölümünde veya kütüphane filtresinde **ChemLabVR1** adını ara. [Meta'nın cihazda açma adımları](https://developers.meta.com/vr/documentation/unity/ts-mqdh-deploy-build/)
 3. Yeni kontrolcü sürümünde sağ veya sol kontrolcüyü panele doğrult. İşaretçi sarıya dönünce aynı kontrolcünün işaret parmağı tetiğine bas. Her sahne açıldığında ileri bak. Panel bir kez hizalanır ve başını çevirdiğinde yerinde kalır. 1.3 (4) APK'sında eski başla işaretleme yöntemi geçerlidir.
 4. **Deneyleri keşfet → Sodyum ve Su → Laboratuvara gir** yolunu izle. İki el veya kontrolcünün takibini ve masa yüksekliğini kontrol et.
