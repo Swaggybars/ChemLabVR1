@@ -1,6 +1,6 @@
 # ChemLabVR · Quest 3 kurulum kılavuzu
 
-**Gözlükte uygulama adı ChemLabVR1.** Güncel kurulum dosyası bu bilgisayarda `D:\UnityHub\Projects\ChemLabVR1\Builds\Quest\ChemLabVR.apk`. Paket kimliği `com.chemlabvr.laboratory`.
+**Gözlükte uygulama adı ChemLabVR1.** Kurulum aracının kullandığı dosya `D:\UnityHub\Projects\ChemLabVR1\Builds\Quest\ChemLabVR.apk`. Paket kimliği `com.chemlabvr.laboratory`. Bu dosya son derlemenin içeriğini taşır. Unity projesindeki yeni değişiklikleri otomatik olarak almaz.
 
 APK, Unity'nin Android için ürettiği kurulum paketidir. Quest 3 uygulamayı kendi donanımında çalıştırır. USB'yi kurulum ve hata ayıklama için kullanıyoruz. Kurulum bittikten sonra kabloyu çıkarıp uygulamayı Unity ve Meta XR Simulator kapalıyken açabilirsin. Quest Link oturumu başlatman gerekmez.
 
@@ -20,13 +20,19 @@ APK, Unity'nin Android için ürettiği kurulum paketidir. Quest 3 uygulamayı k
 4. Gözlüğü tak. **Allow USB debugging?** sorusuna bu bilgisayarı tanıyorsan izin ver. Kalıcı izin yalnızca kendi güvendiğin bilgisayarın için uygun. Dosya erişimi bildirimi ayrı bir izindir.
 5. İzin sorusu gelmezse gözlükte **Quick Controls → Settings → Developer → MTP Notification** seçeneğini kontrol et, ardından kabloyu çıkarıp yeniden tak. Menü adları işletim sistemi sürümüne göre farklı olabilir. [Meta cihaz kurulumu](https://developers.meta.com/vr/documentation/native/android/mobile-device-setup/)
 
+### Kurulum yapmadan bağlantıyı sına
+
+Proje klasöründe PowerShell açıp `.\Quest-Kur.cmd --device` çalıştır. Bu seçenek APK gerektirmez ve uygulama yüklemez. Araç USB bağlantısını, hata ayıklama iznini ve Quest modelini kontrol eder. Air Link oturumu tek başına bu kontrol için yeterli olmaz.
+
+USB listesi boşsa Windows Aygıt Yöneticisi açıkken kabloyu çıkarıp yeniden tak. Listede yeni bir USB aygıtı görünmüyorsa önce başka bir veri kablosu ve doğrudan bilgisayardaki başka bir port dene. Quest görünüyorsa geliştirici modunu, gözlükteki hata ayıklama iznini ve Windows ADB sürücüsünü kontrol et. [Meta ADB kılavuzu](https://developers.meta.com/vr/documentation/native/android/ts-adb/)
+
 ## 3. Kurulum için bir yöntem seç
 
 ### A. Hazır Windows aracı
 
 1. Dosya Gezgini'nde `D:\UnityHub\Projects\ChemLabVR1` klasörünü aç.
 2. **Quest-Kur.cmd** dosyasına çift tıkla. Araç, aynı proje içindeki `Builds\Quest\ChemLabVR.apk` dosyasını bulur. Paketi gözlüğe dosya olarak kopyalaman gerekmez.
-3. ADB listesindeki cihazı ve Quest modelini kontrol et. Yetkilendirilmiş tek bir USB Quest algılanınca kurulum sorusu gelir.
+3. Bağlantı kurulamazsa ekrandaki öneriyi uygula. İlk soruda **E** yalnızca bağlantıyı yeniden tarar. Yetkilendirilmiş tek bir USB Quest algılanınca modeli kontrol et ve ayrı kurulum sorusunu oku.
 4. **E** ile onayla, **H** ile iptal et. `Success` yazana kadar kabloyu çıkarma. Araç [ADB'nin güncelleme seçeneğini](https://developer.android.com/tools/adb) kullanır. Mevcut uygulamayı otomatik olarak kaldırmaz.
 5. Güncelleme için ileride aynı aracı yeniden çalıştırabilirsin. Başka bir bilgisayarda Unity SDK yolu farklıysa B yöntemini kullan.
 
